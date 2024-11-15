@@ -45,7 +45,9 @@ to the controller:
 
   Apply the nominal driver feed-rate limit multiplied by the speed factor to the tool-path. No acceleration control is applied. Behaves like earlier versions of OpenPnP.
 
-  Note: The driver feed-rate must be specified. 
+  This will not effectively control the speed on short moves, as the machine will never reach the speed limit, i.e., it has to decelerate before it even reaches the limit. As acceleration is _not_ controlled, this will also _not_ make moves gentler, so when you set **Speed %** on heavy or delicate parts, it will not be effective. Use one of the following control types to make it effective.
+
+  Note: The driver feed-rate must be specified.
 
 * **EuclideanAxisLimits:**
 
@@ -57,7 +59,7 @@ to the controller:
 
 * **ConstantAcceleration:**
 
-   Apply motion planning assuming a controller with constant acceleration motion control. The maximum feed-rate is calculated and set.
+   Apply motion planning assuming a controller with constant acceleration motion control. The maximum feed-rate and acceleration is calculated and set in the command.
 
 * **ModeratedConstantAcceleration:**
 
