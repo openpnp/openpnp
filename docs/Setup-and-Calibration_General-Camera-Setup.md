@@ -99,6 +99,8 @@ Through your "Top" camera view you are looking down onto the XY plane, towards Z
 
 Through your "Bottom" camera view it is like looking into an imaginary mirror under your machine table, the reflection looking up at the underside of the X/Y plane, towards Z-positive, i.e. at the underside of your part held on your nozzle tip. When you jog the nozzle to the X-positive it must move to be "right" in the bottom camera view, when you jog the nozzle to Y-positive it must move "away from you" in the camera view. When you rotate the nozzle C-positive, a part on the nozzle tip must rotate counter-clockwise in the bottom camera view, the curved arrow on the jog button must indicate how.
 
+![bottom camera axes sense](https://user-images.githubusercontent.com/1182323/42544960-72138ffc-847a-11e8-8477-8b07f965fc41.gif)
+
 You might ask yourself, why a mirror? That's because the camera is looking at the underside of parts, i.e. assuming you are still leaning over the table it is looking back at yourself. We need the mirroring, otherwise either axis X or Y, and rotation axis C would be going the wrong way. It's a bit like the selfie-camera on your smartphone, it too points back at you, _and it too has a mirrored preview_, otherwise you would hardly be able to orient the camera right (some smartphones can switch mirroring off, try it out!).
 
 ____
