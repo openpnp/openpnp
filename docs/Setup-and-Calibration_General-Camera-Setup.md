@@ -89,7 +89,7 @@ The following illustration shows you the sense of the axes, and how the axes sho
 
 Once you understand the right sense of the axes ([a right-handed Cartesian coordinate system](https://github.com/openpnp/openpnp/wiki/Machine-Axes#the-openpnp-coordinate-system)), make sure the machine head physically moves in the _arrow direction_, when you press the corresponding X and Y arrow jog buttons in OpenPnP Machine Controls. Also, still leaning over the machine and looking down onto the physical nozzle, make sure the C axis of each nozzle rotates in the sense of the jog button's curved arrow. Note: look at the physical machine, not in the camera view (yet).
 
-**CAUTION:** If any of your ayes goes the wrong way, you must immediately fix it via the controller config or motor phase wiring. If you ignore this, there will be very nasty and hard to diagnose problems down the road. No excuses!
+**CAUTION:** If any of your axes goes the wrong way, you must immediately fix it via the controller config or motor (phase) wiring. If you ignore this, there will be very nasty and hard to diagnose problems down the road. No excuses!
 
 Once this is ensured, it is strongly recommended to let [[Issues and Solutions]] guide you through the camera rotation and transforms settings. The camera rotation and transforms will be automatically detected and set up, among other things, by using machine motion.
 
