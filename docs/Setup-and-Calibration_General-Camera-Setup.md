@@ -79,19 +79,31 @@ Lens calibration can be used to remove lens distortion from your camera. It can 
 
 ## Set Rotation and Transforms
 
-When you look at the camera image in OpenPnP it should be right side up. Depending on how your camera is mounted, this might not be the case. By setting transformations in the camera configuration you can adjust the image so it appears correct.
+Coordinate systems can be confusing, because we humans (by convention) are using both 2D (camera views, computer screen) and 3D (machine axes) coordinate systems, and careless terms like "up" mean different things in 2D and 3D. That's because a computer screen is usually standing up, while our OpenPnP [Machine Axes 3D coordinate system](https://github.com/openpnp/openpnp/wiki/Machine-Axes#the-openpnp-coordinate-system) is laying down flat on the machine table.
 
-The following illustration gives you an overview of how your camera views must be oriented, so the [[Machine Axes]] show up the right way:
+In order to resolve this confusion, imagine you are leaning over the machine table and looking down on it. Then imagine you run OpenPnP on a tablet computer, and you hold the tablet flat above the machine table, so the 2D and 3D coordinate systems, more specifically axes X and Y, align nicely between the physical machine, and the camera views.
+
+The following illustration shows you the sense of the axes, and how the axes should align:
 
 ![camera looking model small](https://github.com/openpnp/openpnp/assets/9963310/81f88256-25ac-4f4f-8bac-18b3635919b2)
 
-Through your "Top" camera view you are looking down onto the XY plane, towards Z-negative. So what is X-positive must be "right" on the camera view, what is Y-positive must be "up". Your rotation C axis goes counter-clockwise.
+Once you understand the right sense of the axes ([a right-handed Cartesian coordinate system](https://github.com/openpnp/openpnp/wiki/Machine-Axes#the-openpnp-coordinate-system)), make sure the machine head physically moves in the _arrow direction_, when you press the corresponding X and Y arrow jog buttons in OpenPnP Machine Controls. Also, still leaning over the machine and looking down onto the physical nozzle, make sure the C axis of each nozzle rotates in the sense of the jog button's curved arrow. Note: look at the physical machine, not in the camera view (yet).
 
-Through your "Bottom" camera view it is like looking through your nozzle onto an imaginary mirror under your machine table, the reflection looking up at the underside of the X/Y plane, towards Z-positive, i.e. at the underside of your part held on your nozzle tip. 
+**CAUTION:** If any of your ayes goes the wrong way, you must immediately fix it via the controller config or motor phase wiring. If you ignore this, there will be very nasty and hard to diagnose problems down the road. No excuses!
 
-Why a mirror? Because you are looking at the underside, i.e. back at yourself, either axis X or Y, and rotation axis C would be going the wrong way, hence we need the mirroring. It's a bit like the selfie-camera on your smartphone, it too points back at you, and it too has a mirrored preview, otherwise you would hardly be able to align the camera.
+Once this is ensured, it is strongly recommended to let [[Issues and Solutions]] guide you through the camera rotation and transforms settings. The camera rotation and transforms will be automatically detected and set up, among other things, by using machine motion.
 
-**Note:** it is now strongly recommended to let [[Issues and Solutions]] guide you through all these steps. The camera rotation and transforms will be automatically detected and set up, among other things. 
+Once Issues and Solutions calibrated your camera, and to further understand the axes, you can double-check the following rules:
+
+Through your "Top" camera view you are looking down onto the XY plane, towards Z-negative. What is X-positive must be "right" in the OpenPnP camera view, what is Y-positive must be "away from you" in the camera view. Your rotation C axis goes counter-clockwise (you don't usually see your nozzles rotate in the top camera view, but your cross-hairs will rotate like that).
+
+Through your "Bottom" camera view it is like looking into an imaginary mirror under your machine table, the reflection looking up at the underside of the X/Y plane, towards Z-positive, i.e. at the underside of your part held on your nozzle tip. When you jog the nozzle to the X-positive it must move to be "right" in the bottom camera view, when you jog the nozzle to Y-positive it must move "away from you" in the camera view. When you rotate the nozzle C-positive, a part on the nozzle tip must rotate counter-clockwise in the bottom camera view, the curved arrow on the jog button must indicate how.
+
+You might ask yourself, why a mirror? That's because the camera is looking at the underside of parts, i.e. assuming you are still leaning over the table it is looking back at yourself. We need the mirroring, otherwise either axis X or Y, and rotation axis C would be going the wrong way. It's a bit like the selfie-camera on your smartphone, it too points back at you, _and it too has a mirrored preview_, otherwise you would hardly be able to orient the camera right (some smartphones can switch mirroring off, try it out!).
+
+____
+
+The following is documentation for manual configuration, and should no longer be used, when [[Issues and Solutions]] is available.
 
 ### Top Camera
 
