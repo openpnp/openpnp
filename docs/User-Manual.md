@@ -36,10 +36,10 @@ OpenPnP uses the right handed coordinate system which is also used in physics, m
 
 For a more formal definition of this coordinate system see the [Wikipedia Page](http://en.wikipedia.org/wiki/Right-hand_rule).
 
-In this coordinate system we are standing above the machine, looking down at it.
+In this coordinate system we are standing in front of the machine, looking down at it.
 
 The X axis moves right and left. Right is positive.
-The Y axis moves forward and back. Back is positive.
+The Y axis moves forward towards the operator and back away from the operator. Back is positive.
 The Z axis moves up and down. Up is positive.
 The C, or rotation, axis rotates clockwise and counter-clockwise. Counter-clockwise is positive.
 
