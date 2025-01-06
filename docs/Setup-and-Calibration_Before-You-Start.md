@@ -12,7 +12,9 @@
 ## Machine Working Outside OpenPnP
 Before you start trying to make your machine work with OpenPnP you should first make sure all of its major functionality is working outside of OpenPnP.
 
-You should be able to jog the machine in X and Y, rotate your nozzle, and move the head up and down in Z. Ideally you will also be able to test that any pump, solenoids, valves, sensors, etc. can be controlled and read.
+You should be able to jog the machine's head in X and Y, rotate the nozzle(s), and move the nozzles up and down in Z. It is also important that the axes all move in the correct directions and by the correct amount. For example, if your controller uses Gcode, a command like `G0 X10` should move the X axis in the positive X direction by 10 machine units. See here how the [Coordinate System](https://github.com/openpnp/openpnp/wiki/User-Manual#coordinate-system) used by OpenPnP is defined. Many of the calibrations performed during the initial configuration of OpenPnP depend on all the machine motions being correct so it is well worth your time to get this correct before proceeding.
+
+Ideally you will also be able to test that any pumps, solenoids, valves, sensors, etc. can be controlled and read.
 
 If your machine uses Gcode, you can use a tool like [Printrun](https://github.com/kliment/Printrun) to test the machine.
 
