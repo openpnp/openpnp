@@ -48,6 +48,7 @@ OpenPnP
     * [Your First Pull Request](https://github.com/openpnp/openpnp/wiki/Your-First-Pull-Request)
     * [API Documentation](http://openpnp.org/api)
     * [Language Translations](https://github.com/openpnp/openpnp/blob/test/TRANSLATIONS.md)
+    * [ToDo's and NiceToHave's](https://github.com/openpnp/openpnp/wiki/Programming-ToDo's-and-NiceToHave's)
 * [FAQ](https://github.com/openpnp/openpnp/wiki/FAQ)
 * [Getting Help](https://github.com/openpnp/openpnp/wiki/Getting-Help)
 
