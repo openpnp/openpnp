@@ -126,7 +126,7 @@ If your machine is already setup, you can revisit the Z axis and optimize. The N
 
 Inside a job, when OpenPnP switches from one nozzle to the next (one nozzle going up, move in X/Y, the _other_ going down), OpenPnP will even exploit the time in transit to move the Z axis over to the _other_ limit of the Safe Zone, readying the _other_ Nozzle at the exit point for the quickest/shortest descent to the target location.  
 
-The other linear axes (X, Y) may also have a limited **Safe Zone**. If you combine the Safe Zone out of all the axes, you get a box in space that is considered safe for any motion (no collisions). Inside that box, OpenPnP is free to do any motion. This is exploited for [[Advanced-Motion-Control]]. 
+The other linear axes (X, Y) may also have a limited **Safe Zone**. If you combine the Safe Zone out of all the axes, you get a box in space that is considered safe for any motion (no collisions). Inside that box, OpenPnP is free to do any motion. This is only exploited for [[Advanced-Motion-Control]]; other motion controllers do not use the Safe Zone settings for X and Y.
 
 **Note:** if a Safe Zone Limit is not defined (**Enabled?** switches off), it is considered unlimited, i.e. _any_ position is considered safe, as long as the other axes are (i.e. at least the Z axis) are in their respective Safe Zones. 
 
