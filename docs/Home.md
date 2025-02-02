@@ -8,7 +8,7 @@
 * [[Video Tutorials]]
 * [[FAQ]]
 * [[Getting Help]]
-* [3rd party step by step guide from Opulo LumenPnP](https://docs.opulo.io/openpnp/)
+* [3rd party step by step guide from Opulo LumenPnP](https://docs.opulo.io/openpnp/install-config/install/)
 
 ## Going Further
 * [[Scripting]]
