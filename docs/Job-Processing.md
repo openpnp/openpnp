@@ -27,7 +27,7 @@ Due to the repeated pending placement collection, the user can at anytime change
 ### Configuration
 The job processor can be configured using the _Job Processors_ leaf on the _Machine Setup_ tab.
 
-![JobProcessorCfg2](https://github.com/user-attachments/assets/d4aeca6f-31bb-4f3d-973f-eb4460e8424f)
+![JobProcessorCfg3](https://github.com/user-attachments/assets/fe09e3c7-8874-4167-9adc-fdfa26ddb722)
 
 * **Job order** selects the sorting algorithm used in the planning step. One can select between 
    * _Part_ sorts all placements by their part ID.
