@@ -56,6 +56,33 @@ Proceed as follows:
 1. Our example has a 90° clockwise rotation from its upright orientation in (1), so the correct **Rotation in Tape** is -90°. 
 1. ⚠ If your OpenPnP versions is older than 2022-06-10 (check Help/About), the meaning of this rotation was not yet conformant to the EIA-481 industry standard. Add 90° to **Rotation in Tape**, if you have an older Version! And don't worry, the **Rotation in Tape** will be automatically adjusted when you upgrade to a newer OpenPnP version, later.
 
+# Vision
+
+ReferenceStripFeeder uses vision to confirm the location of the holes in the strip. This
+determines the precise component pick location, and the starting point for the next
+vision cycle as the feeder progresses along the strip.
+
+Cached vision data is reset when the feeder is reset or the machine is homed. If you
+move the strip at some other time then press the "Reset Vision" button to avoid
+inaccurate positioning.
+
+## Extrapolation Distance
+
+By default ReferenceStripFeeder will vision check *every* hole. This is safe, but for many
+strips this in unnecessarily cautious and the placement cycle time can be reduced if it
+can perform fewer vision checks. The "Extrapolation Distance" field (new in version 2.3) specifies the
+maximum distance between holes before a vision check is needed. For example,
+setting this to 12mm will allow up to 1 in 4 holes to be skipped; it will next check the hole
+at 16mm, after skipping the holes at 4mm, 8mm, and 12mm. This is a maximum,
+and note that ReferenceStripFeeder will perform more checks on the first few holes
+at the start of the strip.
+
+## Parallax
+
+This feature is of use with transparent tape, when the machine vision has trouble seeing the holes.
+Viewing the holes from an off-center viewpoint allows the tape to be highlighted with a reflection
+of the ring light. This mechanism is explained in detail for the
+[equivalent feature for fiducial vision](https://github.com/openpnp/openpnp/wiki/Fiducial-Locator#parallax-operating-principle).
 
 ## Video Tutorials
 
