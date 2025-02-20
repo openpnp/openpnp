@@ -52,13 +52,22 @@ OpenPnP will automatically complete Motion Paths in these cases:
 
 ### Actuator Machine Coordination
 
-![Actuator Machine Coordination](https://user-images.githubusercontent.com/9963310/97218401-eeaac880-17c8-11eb-8cf8-f51ec1f5730b.png)
+![Actuator Machine Coordination](https://github.com/user-attachments/assets/97bd11fe-6c5f-4a5b-bd4d-2e2a26e677d5)
 
-The **Machine Coordination** options tell OpenPnP when to coordinate the machine/motion with the actuator. 
+The **Machine Coordination** options tell OpenPnP when to coordinate the machine/motion with the actuator.
 
-The **Before Actuation** option is enabled by default. It can be disabled, if you don't want to wait for motion to complete before actuating the actuator. This can be useful e.g. for the light actuator, so the camera will already start to adapt to bright lighting while arriving and do proper [[Camera Settling]] in case the camera has some lag and lagging black images might be mistaken as settled. Or it can be used for feeder actuators, if you want the feed operation to start even while the machine is still moving there. 
+The following configuration options are supported:
 
-The **After Actuation** option is disabled by default. It can be enabled, if OpenPnP must coordinate _after_ the actuation. Wenn you have the **Location Confirmation** option enabled on the driver, each coordination will also update the machine location. This is useful it has changed behind OpenPnP's back. This can happen through custom actuator motion or probing Gcode. For example it is used for the [[Contact Probing Nozzle]]'s probing actuator. 
+* **None** no coordination between this actuator and the machine takes place.
+* **CommandStillstand** sends all queued motion to the controller and instructs the controller to wait for all pending motion to complete before actuating the actuator. In the mean while OpenPnP continues processing and may send more commands to the controller.
+* **WaitForStillstand** extends **CommandStillstand** by waiting until the controller has confirmed that all pending motion has been completed before actuating the actuator. If you have the **Location Confirmation** option enabled on the driver, this will also update the machine location. Using this option the controller goes into idle state before OpenPnP has send more commands.
+* **WaitForUnconditionalCoordination** extends **WaitForStillstand** by executing the wait even it if there is motion motion queued or pending. This is useful if the location has changed behind OpenPnP's back. This can happen through custom actuator motion or probing Gcode. For example it is used for the [[Contact Probing Nozzle]]'s probing actuator.
+
+The **Before Actuation** option defaults to **WaitForStillstand**. It can be lowered to **CommandStillstand** if the actuator and the axes are on the same controller for a performance increase. As mentioned, **CommandStillstand** instructs the controller to wait for pending motion to complete before actuating the actuator, but there is no guarantee that this will work across multiple controllers. If unsure, go with the default **WaitForStillstand** and let OpenPnP wait for all participating controllers to confirm that they are idle before sending the command to actuate the actuator. It can also be disabled, if you don't want to wait for motion to complete before actuating the actuator. This can be useful e.g. for the light actuator, so the camera will already start to adapt to bright lighting while arriving and do proper [[Camera Settling]] in case the camera has some lag and lagging black images might be mistaken as settled. Or it can be used for feeder actuators, if you want the feed operation to start even while the machine is still moving there. 
+
+The **After Actuation** option is disabled by default. It can be set to **WaitForUnconditionalCoordination**, if OpenPnP must coordinate _after_ the actuation. If you have the **Location Confirmation** option enabled on the driver, each coordination will also update the machine location. This is useful it has changed behind OpenPnP's back. This can happen through custom actuator motion or probing Gcode. For example it is used for the [[Contact Probing Nozzle]]'s probing actuator.
+
+The **Before Read** option defaults to **WaitForStillstand** to ensure the data read does not depend on any motion. This is e.g. required if you configure your vacuum valve actuator with **Before Actuation** to **CommandStillstand** and wont to make use of the vacuum part on sensing featured. When picking a part, OpenPnP may send all commands to the controller (incl. moving to pick location, opening the valve for pick and timing the pick dwell time) until it reaches the point where vacuum sensing is requested. Then it waits for the controller to complete before reading the vacuum level. On place and if you did not configure vacuum part off sensing, OpenPnP may send the entire sequence of moving to the place location, closing the value to release the part, timing dwell time for place and moving to the next pick location all at once.
 
 ### Custom Scripts
 
