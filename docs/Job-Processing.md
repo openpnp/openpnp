@@ -31,7 +31,7 @@ The job processor can be configured using the _Job Processors_ leaf on the _Mach
 
 * **Job order** selects the sorting algorithm used in the planning step. One can select between 
    * _Part_ sorts all placements by their part ID.
-   * _Height:Part_ sorts them by their height.
+   * _Height:Part_ sorts them by their height and part ID.
    * _Part:Board_ sorts them by part ID and board ID.
    * _Height:Part:Board_ sorts them by their height, part ID and board ID.
    * _Board:Part_ sorts them by board ID followed by part ID.
@@ -39,6 +39,10 @@ The job processor can be configured using the _Job Processors_ leaf on the _Mach
    * _Pick and Place Locations_ sort all placements by minimizing the travel distance between all pick and place locations.
    * _Nozzle Tips_ first calculates the most efficient order of nozzle tips using the number of placements each nozzle tip can handle and its name and then optimizes each of this groups using _Pick and Place Locations_.
    * _Unsorted_ does not apply any sorting or optimization and processes the list of placements as is.
+
+   Sorting by height always sorts from low to tall.
+
+   The sorting follows the schema used for alphabetic sorting. The first criteria is the most significant one. If it considers elements equal, this are sorted using the second criteria and so forth. For the option _Height:Part:Board_ this means, that all placements are sorted by their height, low to tall, first. Placements of equal height will be sorted by their part ID and placements that are of equal height and have the same part ID will be sorted by their board ID.
 
    Please note that this sorting is applied to all placements still to be processed and hand over to the planner to select the actual placement to be processed next. Especially for multi nozzle machines, the result can be different because the Planner may iterate the list to find a suitable placement for each nozzle.
 
