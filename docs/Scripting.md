@@ -339,7 +339,7 @@ Variables:
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
 | part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The Part being aligned. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The The Nozzle that the part is on. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that the part is on. |
 
 ### Vision.PartAlignment.After
 
@@ -350,7 +350,7 @@ Variables:
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
 | part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The Part being aligned. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The The Nozzle that the part is on. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that the part is on. |
 | offsets | [org.openpnp.spi.PartAlignment.PartAlignmentOffset](https://openpnp.github.io/openpnp/develop/org/openpnp/spi/PartAlignment.PartAlignmentOffset.html) | The alignment offset including rotation |
 
 ### Nozzle.BeforePick
