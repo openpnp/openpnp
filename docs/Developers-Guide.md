@@ -226,6 +226,24 @@ Job Processor is a bit of a black box from a programming point of view. To learn
 * https://materialdesignicons.com/
 * https://thenounproject.com/
 
+# Translations
+
+Translations are stored in a Properties file at `./src/main/resources/org/openpnp/translations.properties`. Translations can be conveniently edited in [eclipse WindowBuilder](Getting-Started-with-Eclipse#translate-in-windowbuilder) or any other text editor.
+
+WindowBuilder will always rewrite the whole translations properties file in a normalised format. That is, property strings are
+written in sorted order and some characters converted to backslash escapes.
+This could lead to a bloated and confusing git history if another developer has made changes using other text editing
+tools which did not preserve this normalised form. In order to prevent this, openpnp has a unit test which checks
+that the file is normalised. Maybe you are reading this because that unit test failed. Your file is not "wrong" -
+it is just in a format that would cause problems for the next WindowBuilder user.
+
+If that unit test fails, it helpfully generates a replacement file in the correct normalised format. You can use that
+to replace your file by running:
+
+```
+mv ./src/main/resources/org/openpnp/translations.properties-normalised ./src/main/resources/org/openpnp/translations.properties
+```
+
 # FAQ
 
 ## How can I manage multiple configurations?
