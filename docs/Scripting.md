@@ -55,6 +55,22 @@ OpenPnP exposes several global variables to the scripting environment for use in
 | gui | [org.openpnp.gui.MainFrame](http://openpnp.github.io/openpnp/develop/org/openpnp/gui/MainFrame.html) | The top level window in the OpenPnP GUI. From here you can access any part of the GUI |
 | scripting | [org.openpnp.scripting.Scripting](http://openpnp.github.io/openpnp/develop/org/openpnp/scripting/Scripting.html) | The OpenPnP scripting engine. Can be used to find information about scripts and the scripting environment. |
 
+### Script Global Variables
+
+Any variables that need to be shared between scripts can be stored in the `config.scriptState` object. This object is a [Map<String,String>](https://docs.oracle.com/javase/8/docs/api/java/util/Map.html) so variable names and values need to be strings. Note this is new in version 2.3. For example:
+
+```
+# Fetch the variable
+run_counter = config.scriptState.getOrDefault("script-run-counter","0") 
+# It is stored as a string, so convert it to an integer now
+run_counter = int(run_counter)  
+# Increment the counter
+run_counter += 1 
+# Update the stored variable
+config.scriptState.put("script-run-counter",str(run_counter)) 
+print "This script has been run", run_counter, "times"
+```
+
 ## Scripting Events
 
 Scripting Events allow you to define scripts that will be run automatically by OpenPnP during certain events. These scripts should be placed in the `.openpnp/scripts/Events` directory. They should be named in accordance with the events described below (e.g. `Job.Placement.Complete.py`). Some Scripting Events include additional global variables. These are described below with each event.
