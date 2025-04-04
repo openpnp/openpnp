@@ -28,6 +28,7 @@ The following animation illustrates how the fiducial shows a unenven dark reflec
 
 ![parallax-animation2](https://github.com/openpnp/openpnp/assets/9963310/855dc087-94c0-47af-a8b5-fc4901b42222)
 
+This method relies on having a wide diffuser, which will appear a wide band of light when reflected off the board. The reflected band of light needs to be wider than the fiducial being detected.
 
 # Using the Stock Vision Settings
 
