@@ -466,18 +466,12 @@ The status bar show you how many total placements there are in the whole job, an
 
 ## Handling Errors
 
-When a job is running and something goes wrong, OpenPnP will try to recover from the problem if it can. In many cases, though, OpenPnP will stop and ask you how to proceed. You'll see an error message like this:
+When a job is running and something goes wrong, OpenPnP will try to recover from the problem if it can. In many cases, though, OpenPnP will need your assistance to correct an error.
 
-![screen shot 2018-07-24 at 10 11 20 pm](https://user-images.githubusercontent.com/1182323/43177594-a0c6f504-8f8e-11e8-8246-25cca0b7f977.png)
+* OpenPnP may pause the job, show an error message describing the problem, and allow you to correct it before resuming the job. This policy is selected when the bell button icon is shown on the the **Job** tab, or if the "Alert" Error Handling is set for the specific placement.
+* OpenPnp may hold on to the error, discard any problem parts, and continue on with the job. All held errors are reported once the job is complete. This policy is selected when the crossed bell button icon is shown, or if the "Defer" Error Handling is set for the specific placement.
 
-Based on the error you can decide how you want to proceed:
-
-- **Pause Job**: The job pauses, the error message goes away, and you can make changes in OpenPnP to try to fix the problem.
-- **Ignore and Continue**: Ignore the problem and try to go to the next step.
-- **Skip**: Skip the rest of the processing for this placement and move on to the next one.
-- **Try Again**: Try the operation that failed again.
-
-If you choose to pause the job, once you've solved the problem you can hit Start again to continue from where you left off.
+![image](https://github.com/user-attachments/assets/07838912-7582-484b-9e87-b92b5f661a5a)
 
 # Machine Setup
 
