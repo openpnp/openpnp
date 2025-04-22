@@ -50,10 +50,10 @@ OpenPnP exposes several global variables to the scripting environment for use in
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| config  | [org.openpnp.model.Configuration](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Configuration.html) | The current OpenPnP Configuration object. Provides access to Parts, Packages, Resources, etc. |
-| machine | [org.openpnp.spi.Machine](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Machine.html) | The machine object declared in the configuration. Provides access to Nozzles, Cameras, Feeders, etc. This can be used to move the machine and perform machine operations. Note that the type of this object is dependent on how your machine is configured but it will typically be ReferenceMachine. |
-| gui | [org.openpnp.gui.MainFrame](http://openpnp.github.io/openpnp/develop/org/openpnp/gui/MainFrame.html) | The top level window in the OpenPnP GUI. From here you can access any part of the GUI |
-| scripting | [org.openpnp.scripting.Scripting](http://openpnp.github.io/openpnp/develop/org/openpnp/scripting/Scripting.html) | The OpenPnP scripting engine. Can be used to find information about scripts and the scripting environment. |
+| config  | [org.openpnp.model.Configuration](http://openpnp.github.io/openpnp/main/org/openpnp/model/Configuration.html) | The current OpenPnP Configuration object. Provides access to Parts, Packages, Resources, etc. |
+| machine | [org.openpnp.spi.Machine](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Machine.html) | The machine object declared in the configuration. Provides access to Nozzles, Cameras, Feeders, etc. This can be used to move the machine and perform machine operations. Note that the type of this object is dependent on how your machine is configured but it will typically be ReferenceMachine. |
+| gui | [org.openpnp.gui.MainFrame](http://openpnp.github.io/openpnp/main/org/openpnp/gui/MainFrame.html) | The top level window in the OpenPnP GUI. From here you can access any part of the GUI |
+| scripting | [org.openpnp.scripting.Scripting](http://openpnp.github.io/openpnp/main/org/openpnp/scripting/Scripting.html) | The OpenPnP scripting engine. Can be used to find information about scripts and the scripting environment. |
 
 ### Script Global Variables
 
@@ -123,7 +123,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that held the discarded the part. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that held the discarded the part. |
 
 ### Job.BeforeDiscard
 
@@ -133,7 +133,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that holds the part to be discarded. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that holds the part to be discarded. |
 
 ### Job.Starting
 
@@ -143,8 +143,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Job.html) | The Job that is starting. |
-| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
+| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/main/org/openpnp/model/Job.html) | The Job that is starting. |
+| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/main/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
 
 ### Job.Finished
 
@@ -154,8 +154,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Job.html) | The Job that has just finished. |
-| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
+| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/main/org/openpnp/model/Job.html) | The Job that has just finished. |
+| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/main/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
 
 ### Job.Placement.Complete
 
@@ -163,13 +163,13 @@ Called after a placement has been completed, i.e. a part has been placed.
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Job.html) | The Job that has just finished. |
-| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The Part that has been placed. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that placed the part. |
-| placement  | [org.openpnp.model.Placement](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Placement.html) | The Placement that was completed. |
-| placementLocation  | [org.openpnp.model.Location](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Location.html) | The Location where the part was placed. This includes offset corrections. |
-| boardLocation  | [org.openpnp.model.BoardLocation](http://openpnp.github.io/openpnp/develop/org/openpnp/model/BoardLocation.html) | The BoardLocation that the given Placement was located in. |
+| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/main/org/openpnp/model/Job.html) | The Job that has just finished. |
+| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/main/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The Part that has been placed. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that placed the part. |
+| placement  | [org.openpnp.model.Placement](http://openpnp.github.io/openpnp/main/org/openpnp/model/Placement.html) | The Placement that was completed. |
+| placementLocation  | [org.openpnp.model.Location](http://openpnp.github.io/openpnp/main/org/openpnp/model/Location.html) | The Location where the part was placed. This includes offset corrections. |
+| boardLocation  | [org.openpnp.model.BoardLocation](http://openpnp.github.io/openpnp/main/org/openpnp/model/BoardLocation.html) | The BoardLocation that the given Placement was located in. |
 
 Example for saving images of placed parts (for quality assurance):  
 .openpnp/scripts/events/Job.Placement.Complete.js
@@ -208,7 +208,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
 
 Example:
 
@@ -240,7 +240,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
 
 
 ### Camera.AfterCapture
@@ -250,7 +250,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
 
 
 ### Camera.AfterSettle
@@ -261,7 +261,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
 
 Example:
 
@@ -279,13 +279,13 @@ downCamLights.actuate(false);
 
 ### Camera.AfterPosition
 
-Called after the camera is moved to a position using the ![Position Camera](https://rawgit.com/openpnp/openpnp/develop/src/main/resources/icons/position-camera.svg) icon. This is intended to be used to turn on lighting and/or adjust camera settings so the object the camera moves to can be seen.
+Called after the camera is moved to a position using the ![Position Camera](https://rawgit.com/openpnp/openpnp/main/src/main/resources/icons/position-camera.svg) icon. This is intended to be used to turn on lighting and/or adjust camera settings so the object the camera moves to can be seen.
 
 Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which was moved. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which was moved. |
 
 Example:
 
@@ -306,9 +306,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that will be processing the fed part. |
-| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Feeder.html) | The feeder providing the part. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part being fed. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that will be processing the fed part. |
+| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Feeder.html) | The feeder providing the part. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part being fed. |
 
 ### Feeder.AfterFeed
 
@@ -318,9 +318,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that will be receiving the part. |
-| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Feeder.html) | The feeder which provided the part. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part which was fed. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that will be receiving the part. |
+| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Feeder.html) | The feeder which provided the part. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part which was fed. |
 
 ### Feeder.BeforeTakeBack
 
@@ -330,9 +330,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that will be returning the part. |
-| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Feeder.html) | The feeder receiving the part. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part being returned. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that will be returning the part. |
+| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Feeder.html) | The feeder receiving the part. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part being returned. |
 
 ### Feeder.AfterTakeBack
 
@@ -342,9 +342,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that received the part. |
-| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Feeder.html) | The feeder which returned the part. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part which was returned. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that received the part. |
+| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Feeder.html) | The feeder which returned the part. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part which was returned. |
 
 ### Vision.PartAlignment.Before
 
@@ -354,8 +354,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The Part being aligned. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that the part is on. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The Part being aligned. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that the part is on. |
 
 ### Vision.PartAlignment.After
 
@@ -365,9 +365,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The Part being aligned. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that the part is on. |
-| offsets | [org.openpnp.spi.PartAlignment.PartAlignmentOffset](https://openpnp.github.io/openpnp/develop/org/openpnp/spi/PartAlignment.PartAlignmentOffset.html) | The alignment offset including rotation |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The Part being aligned. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that the part is on. |
+| offsets | [org.openpnp.spi.PartAlignment.PartAlignmentOffset](https://openpnp.github.io/openpnp/main/org/openpnp/spi/PartAlignment.PartAlignmentOffset.html) | The alignment offset including rotation |
 
 ### Nozzle.BeforePick
 
@@ -377,8 +377,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that is picking. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part being picked. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that is picking. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part being picked. |
 
 ### Machine.AfterDriverHoming
 
@@ -396,8 +396,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that is picking. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part being picked. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that is picking. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part being picked. |
 
 ### Nozzle.BeforePlace
 
@@ -407,8 +407,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that is placing. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part being placed. (New 2024-11-04) |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that is placing. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part being placed. (New 2024-11-04) |
 
 ### Nozzle.AfterPlace
 
@@ -418,8 +418,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The nozzle that is placing. |
-| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/develop/org/openpnp/model/Part.html) | The part being placed. (New 2024-11-04) |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that is placing. |
+| part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part being placed. (New 2024-11-04) |
 
 ### NozzleCalibration.Starting
 
@@ -427,8 +427,8 @@ Called before nozzle is calibrated. The other camera-events (beforeSette, .befor
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that is being calibrated. |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that is being calibrated. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
 
 Example for adapting the camera exposure:  
 .openpnp/scripts/events/NozzleCalibration.Starting.bsh
@@ -465,8 +465,8 @@ Called after nozzle calibration finished.
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle that was calibrated. |
-| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that was calibrated. |
+| camera  | [org.openpnp.spi.Camera](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Camera.html) | The Camera which will be used to capture an image. |
 
 ### NozzleTip.BeforeLoad
 
@@ -476,9 +476,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle the new NozzleTip was loaded in. |
-| nozzleTip  | [org.openpnp.spi.NozzleTip](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/NozzleTip.html) | The NozzleTip that will be loaded. |
+| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle the new NozzleTip was loaded in. |
+| nozzleTip  | [org.openpnp.spi.NozzleTip](http://openpnp.github.io/openpnp/main/org/openpnp/spi/NozzleTip.html) | The NozzleTip that will be loaded. |
 
 ### NozzleTip.Loaded
 
@@ -488,8 +488,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle the new NozzleTip was loaded in. |
+| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle the new NozzleTip was loaded in. |
 
 ### NozzleTip.BeforeUnload
 
@@ -499,9 +499,9 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle the new NozzleTip was loaded in. |
-| nozzleTip  | [org.openpnp.spi.NozzleTip](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/NozzleTip.html) | The NozzleTip that will be unloaded. |
+| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle the new NozzleTip was loaded in. |
+| nozzleTip  | [org.openpnp.spi.NozzleTip](http://openpnp.github.io/openpnp/main/org/openpnp/spi/NozzleTip.html) | The NozzleTip that will be unloaded. |
 
 ### NozzleTip.Unloaded
 
@@ -511,8 +511,8 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/develop/org/openpnp/spi/Nozzle.html) | The Nozzle the NozzleTip was unloaded from. |
+| head  | [org.openpnp.spi.Head](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Head.html) | The Head the NozzleTip belongs to. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle the NozzleTip was unloaded from. |
 
 ## Examples Running System Commands from JavaScript
 
