@@ -38,6 +38,8 @@ The job processor can be configured using the _Job Processors_ leaf on the _Mach
    * _Pick Locations_ sorts all placements by minimizing the travel distance between all pick locations.
    * _Pick and Place Locations_ sort all placements by minimizing the travel distance between all pick and place locations.
    * _Nozzle Tips_ first calculates the most efficient order of nozzle tips using the number of placements each nozzle tip can handle and its name and then optimizes each of this groups using _Pick and Place Locations_.
+   * _Nozzle Tips_ first calculates the most efficient order of nozzle tips using the number of placements each nozzle tip can handle and its name and then optimizes each of these groups using _Pick and Place Locations_.
+   * _Nozzle Tips (Inflexible Tips First)_ schedules the special-purpose nozzle tips first, the multi-purpose tips last, and then optimizes each of these groups using Pick and Place Locations. On a machine with multiple nozzles, this can help keep all the nozzles busy though to the end of the job (new in version 2.3).
    * _Unsorted_ does not apply any sorting or optimization and processes the list of placements as is.
 
    Sorting by height always sorts from low to tall.
