@@ -13,7 +13,7 @@ For ReferenceStripFeeder the ‘Direction of Travel’ and ‘Direction of Feed�
 
 ## CvPipeline
 
-If your pipeline is not working, look at the [DetectCircularSymmetry](https://github.com/openpnp/openpnp/wiki/DetectCircularSymmetry) method, more specifically copy the Pipeline for the [ReferenceStripFeeder](https://github.com/openpnp/openpnp/wiki/DetectCircularSymmetry#referencestripfeeder).
+Version 2.4 and earlier: If your pipeline is not working, look at the [DetectCircularSymmetry](https://github.com/openpnp/openpnp/wiki/DetectCircularSymmetry) method, more specifically copy the Pipeline for the [ReferenceStripFeeder](https://github.com/openpnp/openpnp/wiki/DetectCircularSymmetry#referencestripfeeder). (version 2.5 already has this)
 
 A CvPipeline can be customized to clean up the camera image for improved recognition. The pipeline can be configured by clicking Edit Pipeline in the feeders configuration.
 
