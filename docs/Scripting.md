@@ -88,6 +88,7 @@ Scripting Events allow you to define scripts that will be run automatically by O
 * [Feeder.AfterTakeBack](#FeederAfterTakeBack): Called after a feeder takes back a part.
 * [Job.AfterDiscard](#JobAfterDiscard): Called after a part has been discarded and the nozzle has returned to safe z.
 * [Job.BeforeDiscard](#JobBeforeDiscard): Called during a discard sequence before the nozzle has moved to the discard location.
+* [Job.Error](#JobError): Called when a job stops due to an error.
 * [Job.Finished](#JobFinished): Called when a job completes.
 * [Job.Placement.BeforeAssembly](#JobPlacementBeforeAssembly): Called before the process of handling a placement starts.
 * [Job.Placement.Complete](#JobPlacementComplete): Called after a placement is complete.
@@ -123,7 +124,7 @@ Variables:
 
 | Name  | Type | Description |
 | ------------- | ------------- | -------------- |
-| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that held the discarded the part. |
+| nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The Nozzle that held the discarded the part. NB this may be `null` |
 
 ### Job.BeforeDiscard
 
@@ -156,6 +157,18 @@ Variables:
 | ------------- | ------------- | -------------- |
 | job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/main/org/openpnp/model/Job.html) | The Job that has just finished. |
 | jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/main/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
+
+### Job.Error
+
+Called when a job has stopped due to an error. Note this is new in version 2.5.
+
+Variables:
+
+| Name  | Type | Description |
+| ------------- | ------------- | -------------- |
+| job  | [org.openpnp.model.Job](http://openpnp.github.io/openpnp/main/org/openpnp/model/Job.html) | The Job that has stopped. |
+| jobProcessor  | [org.openpnp.spi.JobProcessor](http://openpnp.github.io/openpnp/main/org/openpnp/spi/JobProcessor.html) | The JobProcessor responsible for running the Job. |
+| exception | Exception | The java exception which caused the error |
 
 ### Job.Placement.Complete
 
