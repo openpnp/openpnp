@@ -101,6 +101,8 @@ If **Generalize**  pressed on the **Machine Setup / Vision / Fiducial Locator** 
 
 The green **Copy** and **Paste** buttons, allow you to transfer pipelines from settings to settings, or to share them in the community.
 
+**Max Distance** slider allows control over the fiducial search radius. That is, the maximum distance between possible matches and the expected location. Set this to the maximum expected positioning error, to limit the area which is searched for fiducial matches. This slider is new in version 2.3; if your pipeline is from an earlier version and does not have this slider then the search radius is set in the Fiducial Locator section of Machine Setup.
+
 ### Fiducial Locator
 
 The **Max. Vision Passes** determines how many times the Fiducial Locator will try to improve the fiducial detection, iteratively centering-in on the detected fiducial. See the [Operating Principle](#operating-principle).
