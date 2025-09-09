@@ -191,11 +191,9 @@ Vision Compositing a.k.a. Multi-Shot Bottom Vision can take more than one vision
 
 # Usage
 
-## Note: This section will be expanded soon.
-
 See https://www.youtube.com/watch?v=pRYQaFKhsuw for a short demonstration of how to pick, test and discard a part for bottom vision.
 
-When bottom vision is enabled in Machine Setup and for a specific part it will be used automatically during a job run. If the system is able to determine the offsets they will be applied. If the operation fails the placement will continue with no offset correction. This will be improved in the future to handle retry and discard.
+When bottom vision is enabled in Machine Setup and for a specific part it will be used automatically during a job run. If the system is able to determine the offsets they will be applied. If the operation fails there are various [retries](https://github.com/openpnp/openpnp/wiki/Retries).
 
 # Default Pipeline
 
