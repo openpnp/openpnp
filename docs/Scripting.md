@@ -73,7 +73,11 @@ print "This script has been run", run_counter, "times"
 
 ## Scripting Events
 
-Scripting Events allow you to define scripts that will be run automatically by OpenPnP during certain events. These scripts should be placed in the `.openpnp/scripts/Events` directory. They should be named in accordance with the events described below (e.g. `Job.Placement.Complete.py`). Some Scripting Events include additional global variables. These are described below with each event.
+Scripting Events allow you to define scripts that will be run automatically by OpenPnP during certain events. These scripts should be placed in the `.openpnp/scripts/Events` directory. They should be named:
+   * Filename the same as the event name described below, with the appropriate extension. For example `Job.Placement.Complete.py`
+   * Filename beginning with the event name, followed by a period `.` then any arbitrary name, and ending with the extension. For example `Job.Placement.Complete.YOUR.NAME.IN.HERE.py`. This script file name format is first supported in version 2.5.
+
+Some Scripting Events include additional global variables. These are described below with each event.
 
 ## Scripting Event List
 
