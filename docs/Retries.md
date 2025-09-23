@@ -14,7 +14,7 @@ Openpnp has several layers of retry loops. The purpose of these retries is to im
 
 6. Steps 2 through to 5 are repeated for each nozzle.
 
-7. Bottom vision alignment is performed for each nozzle. This can be a [multi-pass](https://github.com/openpnp/openpnp/wiki/Bottom-Vision#multi-pass-vision) process to improve accuracy. Any configured [size checking](https://github.com/openpnp/openpnp/wiki/Bottom-Vision#part-configuration) is performed. If there is an error then the bottom vision alignment process will be retried. The number of attempts is the "Max Vision Retries in the job processor
+7. Bottom vision alignment is performed for each nozzle. This can be a [multi-pass](https://github.com/openpnp/openpnp/wiki/Bottom-Vision#multi-pass-vision) process to improve accuracy. Any configured [size checking](https://github.com/openpnp/openpnp/wiki/Bottom-Vision#part-configuration) is performed. If there is an error then the bottom vision alignment process will be retried. The number of attempts is the "Max Vision Retries" in the job processor
 
 8. Parts are placed, and any rejected parts are discarded.
 
