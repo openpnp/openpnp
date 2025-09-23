@@ -8,7 +8,7 @@ Openpnp has several layers of retry loops. The purpose of these retries is to im
 
 3. The feeder has multiple attempts to feed. The number of attempts is the "Feed Retry Count" in the feeder configuration. If it continues to fail then the feeder is disabled.
 
-4. The nozzle moves to the pick location and vacuum pump is enabled to pick up the part from the feeder. It moves to safe-Z and performs any vacuum check that has been configured. There can be multiple attempts at this, if picking fails or if the vacuum check shows that there is no part present on the nozzle. Repeat attempts involve the nozzle dipping immediately back down to try picking up the part again. The number of attempts is the "Pick Retry Count" in the feeder configuration.
+4. The nozzle moves to the pick location and vacuum valve is enabled to pick up the part from the feeder. It moves to safe-Z and performs any vacuum check that has been configured. There can be multiple attempts at this, if picking fails or if the vacuum check shows that there is no part present on the nozzle. Repeat attempts involve the nozzle dipping immediately back down to try picking up the part again. The number of attempts is the "Pick Retry Count" in the feeder configuration.
 
 5. If steps 3 or 4 fail after the designated retries, it can retry the process starting from step 2. The number of retries at this level is "Pick Retry Count" in the part configuration.
 
