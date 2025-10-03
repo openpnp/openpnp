@@ -90,6 +90,7 @@ Some Scripting Events include additional global variables. These are described b
 * [Feeder.AfterFeed](#FeederAfterFeed): Called after a feeder feeds a part.
 * [Feeder.BeforeTakeBack](#FeederBeforeTakeBack): Called before a feeder takes back (recycles) a part.
 * [Feeder.AfterTakeBack](#FeederAfterTakeBack): Called after a feeder takes back a part.
+* [Feeder.Fault](#FeederFault): Called after the job processor reponds to a feeder error.
 * [Job.AfterDiscard](#JobAfterDiscard): Called after a part has been discarded and the nozzle has returned to safe z.
 * [Job.BeforeDiscard](#JobBeforeDiscard): Called during a discard sequence before the nozzle has moved to the discard location.
 * [Job.Error](#JobError): Called when a job stops due to an error.
@@ -362,6 +363,17 @@ Variables:
 | nozzle  | [org.openpnp.spi.Nozzle](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Nozzle.html) | The nozzle that received the part. |
 | feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Feeder.html) | The feeder which returned the part. |
 | part  | [org.openpnp.model.Part](http://openpnp.github.io/openpnp/main/org/openpnp/model/Part.html) | The part which was returned. |
+
+### Feeder.Fault
+
+Called after the job processor has processed a deferred error which can be blamed on a feeder. If this happens repeatedly then the feeder will be disabled.
+
+Variables:
+
+| Name  | Type | Description |
+| ------------- | ------------- | -------------- |
+| feeder  | [org.openpnp.spi.Feeder](http://openpnp.github.io/openpnp/main/org/openpnp/spi/Feeder.html) | The feeder which is blamed for the problem. |
+| exception | Exception | The java exception which caused the error |
 
 ### Vision.PartAlignment.Before
 
