@@ -27,7 +27,7 @@ Due to the repeated pending placement collection, the user can at anytime change
 ### Configuration
 The job processor can be configured using the _Job Processors_ leaf on the _Machine Setup_ tab.
 
-![JobProcessorCfg3](<img width="837" height="1125" alt="image" src="https://github.com/user-attachments/assets/2b491a82-ca2d-4f99-a957-d25a20fbdc9a"/>)
+![JobProcessorCfg3](<img width="837" height="1125" alt="jobprocessor" src="https://github.com/user-attachments/assets/b3e398cb-2dcf-4c73-8790-8c4aee6c9867" />)
 
 #### Max Placement Attempts
 This is the absolute maximum number of attempts at any one placement. This is a safety limit that is not expected to be reached in practice.
