@@ -366,7 +366,7 @@ Variables:
 
 ### Feeder.Fault
 
-Called after the job processor has processed a deferred error which can be blamed on a feeder. If this happens repeatedly then the feeder will be disabled.
+Called after the job processor has processed a deferred error which can be blamed on a feeder. If this happens repeatedly then the feeder will be disabled.  (New October 2025).
 
 Variables:
 
