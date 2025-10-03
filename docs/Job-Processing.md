@@ -27,7 +27,7 @@ Due to the repeated pending placement collection, the user can at anytime change
 ### Configuration
 The job processor can be configured using the _Job Processors_ leaf on the _Machine Setup_ tab.
 
-<img width="837" height="1125" alt="jobprocessor" src="https://github.com/user-attachments/assets/071aac60-29cd-48c1-ae6a-bfd1f413bbce" />
+<img width="400" alt="jobprocessor" src="https://github.com/user-attachments/assets/071aac60-29cd-48c1-ae6a-bfd1f413bbce" />
 
 
 #### Max Placement Attempts
