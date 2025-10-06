@@ -106,6 +106,8 @@ The test object should be circular and flat on the top. The nozzle must be able 
 
 ![Hole Punch Confetti](https://user-images.githubusercontent.com/9963310/119668622-a1aed380-be37-11eb-97cc-a99f7220ea04.jpg)
 
+If your camera has a narrow field of view such that your confetti is larger than 70% of its view then you should mark a round dot in the middle of the confetti, and the calibration vision can look at your round dot rather than the round outline.
+
 The calibration is executed using the regular pick and place cycle, so all the vacuum control settings etc. apply. If you need to control the properties of the part to be picked, like the part height or package blow-off level, etc. you can create a part with the ID "TEST-OBJECT". It will be used automatically. 
 
 # Advanced Camera Calibration
