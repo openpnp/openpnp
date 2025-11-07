@@ -74,7 +74,7 @@ If checked the Job Processor will optimize the placements on multi-nozzle machin
 If checked, the job processor will try to rotate all nozzles on the long moves between last place and first pick location and between last pick and first alignment or place location. This will bring some rotation for multi-nozzle machines forward. With this option disabled, each nozzle will be rotated as required then it is commanded to its pick, alignment and place location.
 
 #### Feeder Fault Limit
-The **Feeder Fault Limit** and **window size** control how the Job processor will automatically disable a feeder which has repeated errors. The default configuration will disable a feeder if 3 out of 6 placements have a problem. After disabling a feeder the job will continue to make progress with all the other placements.
+The **Feeder Fault Limit** and **window size** control how the Job processor will automatically disable a feeder which has repeated errors. The default configuration will disable a feeder if 3 out of 6 placements have a problem. After disabling a feeder the job will continue to make progress with all the other placements. Setting the Feeder Fault Limit to zero will prevent a feeder from disabling itself due to repeated errors.
 
 ## Job Planner
 The job planner receives a list of pending placement and a head to use and from that selects the placements, that can be executed using least nozzle tip changes. This is done by first collecting all available nozzles and searching the list of placements for the first part, that can be placed using each current nozzle tip. If any nozzle is still unassigned, the first part, that can be handed using any different nozzle tip, is selected.
