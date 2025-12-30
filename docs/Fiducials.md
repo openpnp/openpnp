@@ -23,7 +23,7 @@ For some E-CADs, OpenPnP can import the fiducial shape (footprint) automatically
 3. Set the Body Width and Body Length to 0, and set the Units to the units of your Fiducial.
 4. Click the Add button ![](https://rawgit.com/openpnp/openpnp/develop/src/main/resources/icons/general-add.svg) to add a new Pad. A fiducial will typically have just one pad.
 5. Set the name of the Pad to anything you like. I typically just use "1".
-6. Set the X and Y position of the Pad to 0, and set the Width and Length to the diameter of the fiducial. If the fidicual is round, set the Roundness to 100%. For example, a 1mm round fiducial would be defined as X = 0, Y = 0, Width = 1, Length = 1, Roundness = 100%.
+6. Set the X and Y position of the Pad to 0, and set the Width and Length to the diameter of the fiducial. If the fidicual is round, set the Roundness to 100%. For example, a 1mm round fiducial would be defined as X = 0, Y = 0, Width = 1, Length = 1, Roundness = 100%. The diameter is important because the Fiducial Locator searcher for circles of that size.
 7. Go to the Parts tab and create a new Part to represent your fiducial. This is the part you will assign to placements to represent fiducials on boards. Set its package to the fiducial package you created.
 
 ## Using Fiducials in Boards
