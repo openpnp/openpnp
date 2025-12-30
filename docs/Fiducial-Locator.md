@@ -32,6 +32,10 @@ This method relies on having a wide diffuser, which will appear a wide band of l
 
 # Using the Stock Vision Settings
 
+The stock vision pipeline matches circles where the diameter is equal to that configured in the fiducial's Package. It is therefore important that the fiducial Package has been configured with the correct diameter. The tolerance for this match, by default -40% to +20%, is configured in the pipeline settings. If your boards have different sized fiducials then it will be necessary to create multiple fiducial Parts and Packages.
+
+The stock pipeline uses a slider to configure the Maximum search Distance from the expected location of the fiducial. Set this to your expected board alignment tolerance; large enough that openpnp can find the fiducial, but small enough to prevent openpnp mis-detecting other circular features elsewhere on your board.
+
 If your configuration originally comes from an older OpenPnP version, you might not yet have the new stock fiducial vision enabled. If this is the case, the following will let you try the new visions settings. They can then be made the standard if you're satisfied.
 
 1. Make sure to have **View** / **Selections in Tables** / **Linked** enabled.
