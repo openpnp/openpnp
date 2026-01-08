@@ -237,7 +237,7 @@ See the [Actuators page](https://github.com/openpnp/openpnp/wiki/Setup-and-Calib
 
 Go back to the feeder and the Push-Pull Motion tab.
 
-![Push-Pull Motion](https://user-images.githubusercontent.com/9963310/94712971-7a584300-034a-11eb-97be-f710354d3a62.png)
+![Push-Pull Motion](https://github.com/user-attachments/assets/1eb33f84-20b7-40b9-a00e-a96e693fa29a)
 
 ### Assigning Actuators
 
@@ -258,6 +258,8 @@ You can now enter or capture the up to five Locations using the common OpenPnP c
 The **Speed** fields can be used to control the speed factor of the motion between the Locations. The left column (↓) controls the forward going speed, the right column (↑) the backward going speed. 
 
 All these Locations are handled like the Pick and Sprocket Hole Locations discussed in the [[Locations|ReferencePushPullFeeder#locations]] section above i.e. they are automatically vision calibrated and automatically transformed if a feeder is moved around on the machine e.g. by OCR detection or if a new feeder is created from a template. This even supports rotation, so if a "west" feeder is later loaded at a "south" slot, this is not a problem. 
+
+If the delay value greater than zero, the machine will pause for the specified number of milliseconds on reaching this point. It pauses in both directions, forward and back. If the delay is zero then there is no pause, and the machine moves smoothly through each point.
 
 ## Extended Options
 
