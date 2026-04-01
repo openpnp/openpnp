@@ -8,7 +8,11 @@ Fiducials are typically created by placing a circular pad on the PCB's outer cop
 
 OpenPnP can use fiducials to automatically and accurately determine a board's location during job setup as well as during a job run.
 
-The OpenPnP vision system expects fiducials to be round. This makes detecting the fiducial easier since it looks the same regardless of its (and the board's) rotation. The recommended fiducial is a round copper pad 1 mm in diameter with a 2 mm diameter keep-out.
+The OpenPnP vision system expects fiducials to be round. This makes detecting the fiducial easier since it looks the same regardless of its (and the board's) rotation. The ideal fiducial is a round copper pad 1 mm in diameter with a 2 mm diameter keep-out.
+
+If a board is tight for space then the diameter of the round copper pad can be reduced, but note your PCB manufacturer will have a minimum diameter for isolated pads.
+
+The purpose of the 2mm keep-out is to eliminate visual distractions that might confuse the vision system. If your board is tight for space then this keep-out can be relaxed, but you need to be careful about the shape of nearby features. For example a straight track is unlikely to be mistaken for a round fiducial, however the round hole in a tented via or mouse-bite drill holes may be. A track with a bend *might* be a distraction, if the bend radius matches the fiducial radius.
 
 OpenPnP needs a minimum of 2 fiducials to estimate a board's location, rotation, and a single average axis scaling difference. With 3 fiducials, OpenPnP can estimate a board's location and rotation, the scaling differences in both the X and Y directions as well as axis non-squareness. With more than 3 fiducials, OpenPnP makes the same estimates as with 3 fiducials, but "averages" the results to help eliminate noise/errors in the measurements of the fiducial locations. It is recommended at least 4 fiducials be used if possible.
 
@@ -31,6 +35,13 @@ For some E-CADs, OpenPnP can import the fiducial shape (footprint) automatically
 Once you have defined your fiducial part, package and footprint you are ready to use it. You can assign that part to any placement in your board and set the placement type to Fiducial. This will tell OpenPnP to consider this placement for any fiducial operation it needs. You should set at least two placements as Fiducials.
 
 For additional information on using your fiducials, please watch this video tutorial showing how to use fiducials: https://www.youtube.com/watch?v=xvmdvTroZj8
+
+## Using Fiducials in Panels
+
+Openpnp **boards** can be nested inside **panels**. The outer panel fiducials are checked first, for approximate alignment, and the inner board fiducials are checked for precise alignment.
+
+If your boards are tight for space then the approximate alignment given by panel fiducials can reduce the need for a large diameter keep-out area around the board fiducials. You will need to create a separate vision pipeline for panel and board fiducials, and reduce the "Max Distance" slider so that your board fiducial locator does not search outside of its keep-out zone.
+
 
 ## The Fiducial Detector
 
