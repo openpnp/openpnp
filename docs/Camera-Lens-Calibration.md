@@ -1,5 +1,9 @@
 Camera lens calibration allows OpenPnP to learn about the parameters of the camera lens you are using and then apply a undistort algorithm to remove any distortion of the image caused by the lens. This is especially useful in fisheye lenses as it can make straight lines look straight when they would typically be curved by the lens.
 
+> [!CAUTION]
+> The method described on this page has been superseded by Issues&Solutions Camera Calibration
+> and [Advanced Camera Calibration](Advanced-Camera-Calibration).
+
 The calibration process consists of showing a known pattern to the camera in a variety of positions and orientations. A set number of images are captured of the pattern and then OpenCV is used to calculate the lens parameters.
 
 To calibrate the camera lens:
