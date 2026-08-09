@@ -202,7 +202,7 @@ OpenPnP comes with a default pipeline. The pipeline was developed for one partic
 The default pipeline is described below:
 
 1. ImageCapture: Waits for the camera to settle and captures an image.
-2. ImageWriteDebug: Writes the input image to a file on disk to help with debugging.
+2. ImageWriteDebug: Writes the input image to a file on disk to help with debugging (see FAQ below).
 3. BlurGaussian: Performs minor blurring on the input image. This is used to reduce noise in the image.
 4. MaskCircle: Blacks out everything outside of a circle of a given diameter. On the development machine this circle represents a "safe" area in the image where nothing is visible except the nozzle.
 5. ConvertColor: Convert from RGB color to HSV color, which is required for the next stage.
@@ -217,7 +217,7 @@ The default pipeline is described below:
 14. MinAreaRect: This is where the magic happens! MinAreaRect creates a `RotatedRect` that fits around any non-black pixels in the image. Since we drew contours representing the part this now finds the bounds and rotation of the part.
 15. ImageRecall: Recalls the original input image so that we can show the user the results of all this work.
 16. DrawRotatedRects: Draw the `RotatedRect` in red overtop the recalled original image. If all went well we should now see the original input image with a red rectangle surrounding the part.
-17. ImageWriteDebug: Writes the resulting image out to a file for help with debugging.
+17. ImageWriteDebug: Writes the resulting image out to a file for help with debugging (see FAQ below)
 
 # Tips
 
