@@ -84,6 +84,14 @@ To test your settings for a feeder you can make the camera or the nozzle go to t
 
 Now that you've configured a feeder, click the Feed and Pick button ![](https://rawgit.com/openpnp/openpnp/develop/src/main/resources/icons/pick.svg) to perform a pick operation. If all goes well the machine should feed a part and pick it up with the nozzle. You can use the Discard button we set up previously to drop the part.
 
+## Closed Loop Pick Offset Correction
+
+Some types of feeder implement a closed loop pick offset correction. After doing the bottom vision to precisely align a part, the measured offset is used to fine-tune the position used by a subsequent pick
+
+<img width="428" height="570" alt="image" src="https://github.com/user-attachments/assets/5542040b-fd59-4e77-9f48-bd8a70f5d5f6" />
+
+
+
 ***
 
 | Previous Step                 | Jump To                 | Next Step                                   |
