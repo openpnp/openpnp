@@ -79,12 +79,18 @@ You can also create a new Nozzle manually on the head and choose the ContactProb
 Notes: The Wizard will show different fields according to the selection. If at least one nozzle has an active **Method** selected, other parts of the OpenPnP GUI will also show additional elements for contact probing. 
 
 ### Vacuum Sense Method
+![Vacuum Sense](https://github.com/user-attachments/assets/f11f9ad1-f828-4a29-b66a-b8bf11abeed6)
 
-![Vacuum Sense](https://user-images.githubusercontent.com/9963310/113567748-77971d00-960f-11eb-996f-8ccd6828b488.png)
+#### If "Continuous Vacuum" is checked
 
-The settings of the "Part Off" test in [Vacuum Sensing](https://github.com/openpnp/openpnp/wiki/Setup-and-Calibration_Vacuum-Sensing) are used to probe for contact with the surface. As long as the "Part Off" test say "yes", the nozzle tip is lowered one step further down.
+The settings of the "Part On" test in [Vacuum Sensing](https://github.com/openpnp/openpnp/wiki/Setup-and-Calibration_Vacuum-Sensing) are used to probe for contact with the surface. The vacuum pump is turned on once and remains running. As long as the "Part On" test say "no", the nozzle tip is lowered one step further down.
 
-**Start Offset** determines how high above the nominal probing location, the sensing should start. For the **Vacuum Sense** method, this must be high enough to get a clear "Part Off" result on the first sniffle.
+#### If "Continuous Vacuum" is unchecked
+
+The settings of the "Part Off" test are used to probe for contact with the surface. As long as the "Part Off" test say "yes", the nozzle tip is lowered one step further down. This is slower because the vacuum pump is turned on then off for each step.
+
+
+**Start Offset** determines how high above the nominal probing location, the sensing should start. For the **Vacuum Sense** method, this must be high enough to be clear on the first sniffle.
 
 **Probe Depth** determines how far the probing should go. 
 
