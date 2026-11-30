@@ -1,5 +1,4 @@
-name: Sync docs to wiki
-
+name: Wiki Sync
 on:
     push:
         branches:
@@ -7,7 +6,6 @@ on:
     pull_request:
         branches:
             - test
-name: Wiki Sync
 jobs:
     update-wiki:
         runs-on: ubuntu-latest
