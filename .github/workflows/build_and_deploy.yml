@@ -1,8 +1,10 @@
 name: Build and Deploy OpenPnP
 
-on: 
+on:
   push:
+    paths-ignore: ['wiki/**']
   pull_request:
+    paths-ignore: ['wiki/**']
 
 jobs:
   test:

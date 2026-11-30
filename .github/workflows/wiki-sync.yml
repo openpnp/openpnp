@@ -1,22 +1,33 @@
 name: Wiki Sync
 on:
-    push:
-        branches:
-            - test
-    pull_request:
-        branches:
-            - test
+  push:
+    branches: [test]
+    paths: ['wiki/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
 jobs:
-    update-wiki:
-        runs-on: ubuntu-latest
-        steps:
-          - uses: actions/checkout@master
-          - name: Sync Wiki
-            uses: joeizzard/action-wiki-sync@master
-            with:
-                username: vonnieda
-                access_token: ${{ secrets.GH_PAGES_TOKEN }}
-                wiki_folder: wiki
-                commit_username: 'Jason von Nieda'
-                commit_email: 'jason@vonnieda.org'
-                commit_message: 'action: wiki sync'
+  sync:
+    if: github.repository == 'openpnp/openpnp'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: repo
+      - name: Push wiki/ to GitHub wiki
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo
+          rsync -a --delete --exclude .git repo/wiki/ wiki-repo/
+          cd wiki-repo
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Sync from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          git push
