@@ -1,0 +1,24 @@
+name: Sync docs to wiki
+
+on:
+    push:
+        branches:
+            - test
+    pull_request:
+        branches:
+            - test
+name: Wiki Sync
+jobs:
+    update-wiki:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@master
+          - name: Sync Wiki
+            uses: joeizzard/action-wiki-sync@master
+            with:
+                username: vonnieda
+                access_token: ${{ secrets.GH_PAGES_TOKEN }}
+                wiki_folder: wiki
+                commit_username: 'Jason von Nieda'
+                commit_email: 'jason@vonnieda.org'
+                commit_message: 'action: wiki sync'
