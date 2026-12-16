@@ -1277,8 +1277,9 @@ public class JobPanel extends JPanel {
     
     /**
      * Shifts the X coordinate of a newly added board or panel so that its left edge touches the
-     * right edge of the right-most board or panel already in the job. Y, Z, rotation and side are
-     * kept from the machine's default board location. If the job is still empty, the default
+     * right edge of the right-most board or panel already in the job, and takes over that board's
+     * rotation. Y, Z and side are kept from the machine's default board location. If the job
+     * is still empty, the default
      * location is left unchanged. Can be switched off with the hidden machine.xml attribute
      * placeNewBoardsRightOfExisting="false".
      */
@@ -1293,6 +1294,7 @@ public class JobPanel extends JPanel {
         }
 
         Double maxX = null;
+        PlacementsHolderLocation<?> rightMost = null;
         for (PlacementsHolderLocation<?> existing : job.getRootPanelLocation().getPanel().getChildren()) {
             if (existing == newLocation) {
                 continue;
@@ -1300,11 +1302,18 @@ public class JobPanel extends JPanel {
             Rectangle2D bounds = getGlobalBoundsMm(existing);
             if (bounds != null && (maxX == null || bounds.getMaxX() > maxX)) {
                 maxX = bounds.getMaxX();
+                rightMost = existing;
             }
         }
         if (maxX == null) {
             return;
         }
+
+        // Take over the rotation of the right-most board, so the new board sits the same way.
+        // The bounding box of the new board is then computed with that rotation applied.
+        defaultLocation = defaultLocation.derive(null, null, null,
+                rightMost.getGlobalLocation().getRotation());
+        newLocation.setLocation(defaultLocation);
 
         Rectangle2D newBounds = getGlobalBoundsMm(newLocation);
         if (newBounds == null) {
