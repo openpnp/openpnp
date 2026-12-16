@@ -145,6 +145,8 @@ public class PanelArrayBuilderDialog extends JDialog {
         this.refresh = refresh;
         this.rootChildId  = rootChildLocation.getId();
         this.dirtyState = panelLocation.isDirty();
+
+        initSpacingFromBaseDimensions();
         
         windowCloseListener = new WindowAdapter( ) {
 
@@ -728,6 +730,33 @@ public class PanelArrayBuilderDialog extends JDialog {
     public void setRadialCount(int radialCount) {
         this.radialCount = radialCount;
         generateArray();
+    }
+
+    /**
+     * Uses the dimensions of the base board (or panel) as the starting values for the column
+     * and row spacing, so that the array starts out with the copies placed edge to edge. The
+     * rotation of the base child within the panel is taken into account by using the extent of
+     * its rotated outline. If the base child has no dimensions set, the defaults are kept.
+     */
+    private void initSpacingFromBaseDimensions() {
+        if (rootChildLocation.getPlacementsHolder() == null) {
+            return;
+        }
+        Location dimensions = rootChildLocation.getPlacementsHolder().getDimensions();
+        if (dimensions == null) {
+            return;
+        }
+        dimensions = dimensions.convertToUnits(systemUnit);
+        double width = Math.abs(dimensions.getX());
+        double length = Math.abs(dimensions.getY());
+        if (width <= 0 || length <= 0) {
+            return;
+        }
+        double angle = Math.toRadians(rootChildLocation.getLocation().getRotation());
+        double cos = Math.abs(Math.cos(angle));
+        double sin = Math.abs(Math.sin(angle));
+        columnSpacing = new Length(width * cos + length * sin, systemUnit);
+        rowSpacing = new Length(width * sin + length * cos, systemUnit);
     }
 
     /**
