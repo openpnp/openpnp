@@ -695,7 +695,7 @@ public class JobPanel extends JPanel {
         return true;
     }
 
-    private boolean saveJob() {
+    boolean saveJob() {
         if (getJob().getFile() == null) {
             return saveJobAs();
         }
