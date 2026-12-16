@@ -31,6 +31,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,11 +47,14 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JSpinner;
+import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.AbstractTableModel;
 import org.jdesktop.beansbinding.AutoBinding.UpdateStrategy;
 import org.openpnp.Translations;
+import org.openpnp.events.PlacementsHolderChangedEvent;
 import org.openpnp.gui.components.ComponentDecorators;
 import org.openpnp.gui.MainFrame;
 import org.openpnp.gui.support.LengthConverter;
@@ -632,6 +636,9 @@ public class PanelArrayBuilderDialog extends JDialog {
                         if (newChildren.isEmpty()) {
                             restoreRootChildLocation();
                         }
+                        else {
+                            growPanelDimensionsToArray();
+                        }
                         PanelArrayBuilderDialog.this.removeWindowListener(windowCloseListener);
                         PanelArrayBuilderDialog.this.dispatchEvent(new WindowEvent(
                                 PanelArrayBuilderDialog.this, WindowEvent.WINDOW_CLOSING));
@@ -757,6 +764,95 @@ public class PanelArrayBuilderDialog extends JDialog {
         double sin = Math.abs(Math.sin(angle));
         columnSpacing = new Length(width * cos + length * sin, systemUnit);
         rowSpacing = new Length(width * sin + length * cos, systemUnit);
+    }
+
+    /**
+     * Sets the panel's dimensions to the extent of the generated array (measured from the panel's
+     * origin) if the panel's dimensions have not been set yet or are smaller than the array. Each
+     * axis is handled separately, so an axis that is already large enough is left unchanged.
+     */
+    private void growPanelDimensionsToArray() {
+        Panel panel = panelLocation.getPanel();
+        if (panel == null) {
+            return;
+        }
+        if (panel.getDefinition() != null) {
+            panel = panel.getDefinition();
+        }
+        List<PlacementsHolderLocation<?>> arrayChildren = new ArrayList<>(newChildren);
+        arrayChildren.add(rootChildLocation);
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        for (PlacementsHolderLocation<?> child : arrayChildren) {
+            if (child.getPlacementsHolder() == null) {
+                continue;
+            }
+            Location childDims = child.getPlacementsHolder().getDimensions()
+                    .convertToUnits(LengthUnit.Millimeters);
+            double w = childDims.getX();
+            double h = childDims.getY();
+            if (w <= 0 || h <= 0) {
+                continue;
+            }
+            AffineTransform tx = Utils2D.getDefaultBoardPlacementLocationTransform(child);
+            double[] corners = new double[] {0, 0, w, 0, w, h, 0, h};
+            tx.transform(corners, 0, corners, 0, 4);
+            for (int i = 0; i < corners.length; i += 2) {
+                maxX = Math.max(maxX, corners[i]);
+                maxY = Math.max(maxY, corners[i + 1]);
+            }
+        }
+        if (maxX == Double.NEGATIVE_INFINITY || maxY == Double.NEGATIVE_INFINITY) {
+            return;
+        }
+        Location panelDims = panel.getDimensions();
+        LengthUnit units = panelDims.getUnits() != null ? panelDims.getUnits() : systemUnit;
+        Location panelDimsMm = panelDims.convertToUnits(LengthUnit.Millimeters);
+        double newX = panelDimsMm.getX();
+        double newY = panelDimsMm.getY();
+        if (newX <= 0 || newX < maxX) {
+            newX = maxX;
+        }
+        if (newY <= 0 || newY < maxY) {
+            newY = maxY;
+        }
+        if (newX == panelDimsMm.getX() && newY == panelDimsMm.getY()) {
+            return;
+        }
+        Location newDims = new Location(LengthUnit.Millimeters, newX, newY, 0, 0)
+                .convertToUnits(units);
+        panel.setDimensions(newDims);
+        panel.setDirty(true);
+        // Let viewers and other listeners know about the new size, and update the tables that
+        // show the panel's dimensions
+        Configuration.get().getBus().post(
+                new PlacementsHolderChangedEvent(panel, "dimensions", panelDims, newDims, this)); //$NON-NLS-1$
+        refresh.run();
+        MainFrame mainFrame = MainFrame.get();
+        if (mainFrame != null) {
+            if (mainFrame.getPanelsTab() != null) {
+                refreshRowsKeepingSelection(mainFrame.getPanelsTab().getPanelsTable());
+            }
+            if (mainFrame.getJobTab() != null) {
+                refreshRowsKeepingSelection(
+                        mainFrame.getJobTab().getPlacementsHolderLocationsTable());
+            }
+        }
+    }
+
+    /**
+     * Repaints the values of all rows of the table without firing a data changed event, so the
+     * current selection (and with it e.g. the panel shown in the panel definition) is kept.
+     */
+    private static void refreshRowsKeepingSelection(JTable table) {
+        if (table == null || !(table.getModel() instanceof AbstractTableModel)) {
+            return;
+        }
+        AbstractTableModel model = (AbstractTableModel) table.getModel();
+        int rowCount = model.getRowCount();
+        if (rowCount > 0) {
+            model.fireTableRowsUpdated(0, rowCount - 1);
+        }
     }
 
     /**
