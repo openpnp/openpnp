@@ -66,6 +66,7 @@ import org.openpnp.events.PlacementsHolderLocationSelectedEvent;
 import org.openpnp.events.PlacementSelectedEvent;
 import org.openpnp.gui.components.AutoSelectTextTable;
 import org.openpnp.gui.components.ExistingBoardOrPanelDialog;
+import org.openpnp.gui.importer.BoardImporter;
 import org.openpnp.gui.panelization.ChildFiducialSelectorDialog;
 import org.openpnp.gui.panelization.PanelArrayBuilderDialog;
 import org.openpnp.gui.support.ActionGroup;
@@ -131,6 +132,9 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
     private PanelsPanel panelsPanel;
     
     private PlacementsHolderLocationViewerDialog panelViewer;
+    
+    private JButton btnImportFiducials;
+    private List<BoardImporter> boardImporters;
 
     private JSplitPane splitPane;
     private MainFrame frame;
@@ -400,6 +404,15 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
         btnRemoveFiducial.setHideActionText(true);
         toolBarFiducials.add(btnRemoveFiducial);
         
+        toolBarFiducials.addSeparator();
+        boardImporters = BoardPlacementsPanel.scanForBoardImporters();
+        btnImportFiducials = new JButton(importFiducialsAction);
+        btnImportFiducials.setHideActionText(true);
+        importFiducialsAction.setEnabled(false);
+        toolBarFiducials.add(btnImportFiducials);
+        
+        toolBarFiducials.addSeparator();
+        
         JButton btnUseChildFiducial = new JButton(useChildFiducialAction);
         btnUseChildFiducial.setHideActionText(true);
         toolBarFiducials.add(btnUseChildFiducial);
@@ -514,6 +527,7 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
         viewerAction.setEnabled(panel != null);
         addFiducialAction.setEnabled(panel != null);
         useChildFiducialAction.setEnabled(panel != null);
+        importFiducialsAction.setEnabled(panel != null);
         if (panelViewer != null) {
             panelViewer.setPlacementsHolder(panel);
         }
@@ -650,6 +664,107 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
             
             Configuration.get().getBus()
                 .post(new DefinitionStructureChangedEvent(panel, "placements", PanelDefinitionPanel.this)); //$NON-NLS-1$
+        }
+    };
+
+    /**
+     * Imports placements from a CAD file into the panel's own placements (the panel's alignment
+     * fiducials/placements), using the same importers as the Boards tab.
+     */
+    public void importPlacements(BoardImporter boardImporter) {
+        if (panel == null) {
+            return;
+        }
+        try {
+            Board importedBoard = boardImporter.getClass().getDeclaredConstructor().newInstance()
+                    .importBoard((Frame) getTopLevelAncestor());
+            if (importedBoard == null) {
+                return;
+            }
+            try {
+                IdentifiableList<Placement> existingPlacements = panel.getPlacements();
+                int importOption = 1;
+                if (!existingPlacements.isEmpty()) {
+                    //Option 0: Merge imported placements with existing placements
+                    //Option 1: Import after deleting all existing (non-pseudo) placements
+                    //Option 2: Cancel the import
+                    Object[] options = {
+                            Translations.getString("BoardsPanel.BoardPlacements.Importer.OptionsBox.Merge"), //$NON-NLS-1$
+                            Translations.getString("BoardsPanel.BoardPlacements.Importer.OptionsBox.Replace"), //$NON-NLS-1$
+                            Translations.getString("General.Cancel")}; //$NON-NLS-1$
+                    importOption = JOptionPane.showOptionDialog(getTopLevelAncestor(),
+                            Translations.getString("BoardsPanel.BoardPlacements.Importer.OptionsBox.Question"), //$NON-NLS-1$
+                            Translations.getString("PanelDefinition.PanelAlignment.Importer.OptionsBox.Title"), //$NON-NLS-1$
+                            JOptionPane.YES_NO_CANCEL_OPTION,
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            options,
+                            options[2]);
+                    if (importOption == 2 || importOption == JOptionPane.CLOSED_OPTION) {
+                        return;
+                    }
+                }
+                if (importOption == 1) {
+                    for (Placement placement : new ArrayList<>(panel.getPlacements())) {
+                        panel.removePlacement(placement);
+                        placement.dispose();
+                    }
+                }
+                for (Placement placement : importedBoard.getPlacements()) {
+                    Placement existingPlacement = existingPlacements.get(placement.getId());
+                    if (importOption == 0 && existingPlacement != null) {
+                        existingPlacement.setPart(placement.getPart());
+                        existingPlacement.setSide(placement.getSide());
+                        existingPlacement.setLocation(placement.getLocation());
+                        existingPlacement.setComments(placement.getComments());
+                    }
+                    else {
+                        Placement newPlacement = new Placement(placement);
+                        newPlacement.setDefinition(newPlacement);
+                        panel.addPlacement(newPlacement);
+                    }
+                }
+            }
+            finally {
+                importedBoard.dispose();
+            }
+            
+            fiducialTableModel.fireTableDataChanged();
+            
+            Configuration.get().getBus()
+                .post(new DefinitionStructureChangedEvent(panel, "placements", PanelDefinitionPanel.this)); //$NON-NLS-1$
+        }
+        catch (Exception e) {
+            MessageBoxes.errorBox(getTopLevelAncestor(), 
+                    Translations.getString("BoardsPanel.BoardPlacements.Importer.Fail"), e); //$NON-NLS-1$
+        }
+    }
+
+    public final Action importFiducialsAction = new AbstractAction() {
+        {
+            putValue(SMALL_ICON, Icons.importt);
+            putValue(NAME, Translations.getString("PanelDefinition.PanelAlignment.Import")); //$NON-NLS-1$
+            putValue(SHORT_DESCRIPTION, Translations.getString("PanelDefinition.PanelAlignment.Import.Description")); //$NON-NLS-1$
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent arg0) {
+            JPopupMenu menu = new JPopupMenu();
+            for (BoardImporter bi : boardImporters) {
+                final BoardImporter boardImporter = bi;
+                menu.add(new JMenuItem(new AbstractAction() {
+                    {
+                        putValue(NAME, boardImporter.getImporterName());
+                        putValue(SHORT_DESCRIPTION, boardImporter.getImporterDescription());
+                    }
+
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        importPlacements(boardImporter);
+                    }
+                }));
+            }
+            menu.show(btnImportFiducials, btnImportFiducials.getWidth(), btnImportFiducials.getHeight());
         }
     };
 
