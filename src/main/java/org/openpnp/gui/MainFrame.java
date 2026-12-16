@@ -45,7 +45,9 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.lang.reflect.Method;
 import java.security.InvalidParameterException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -97,6 +99,8 @@ import org.openpnp.gui.support.RotationCellValue;
 import org.openpnp.model.Board;
 import org.openpnp.model.BoardLocation;
 import org.openpnp.model.Configuration;
+import org.openpnp.model.Job;
+import org.openpnp.model.Panel;
 import org.openpnp.model.Configuration.TablesLinked;
 import org.openpnp.model.LengthUnit;
 import org.openpnp.scripting.ScriptFileWatcher;
@@ -368,6 +372,7 @@ public class MainFrame extends JFrame {
         mnFile.add(new JMenuItem(jobPanel.saveJobAsAction));
         mnFile.addSeparator();
         mnFile.add(new JMenuItem(saveConfigAction));
+        mnFile.add(new JMenuItem(saveAllAction));
 
 
         // File -> Import
@@ -1093,6 +1098,56 @@ public class MainFrame extends JFrame {
         return true;
     }
 
+    /**
+     * Saves all modified Boards and Panels, the current Job and the configuration. Boards and
+     * Panels are saved first so that saving the configuration does not ask about them again.
+     * 
+     * @return true if everything was saved successfully
+     */
+    public boolean saveAll() {
+        List<String> errors = new ArrayList<>();
+        for (Board board : configuration.getBoards()) {
+            if (board.isDirty()) {
+                try {
+                    configuration.saveBoard(board);
+                }
+                catch (Exception e) {
+                    Logger.error(e, "Failed to save board {}", board.getFile()); //$NON-NLS-1$
+                    errors.add(board.getFile().getName() + ": " + e.getMessage()); //$NON-NLS-1$
+                }
+            }
+        }
+        for (Panel panel : configuration.getPanels()) {
+            if (panel.isDirty()) {
+                try {
+                    configuration.savePanel(panel);
+                }
+                catch (Exception e) {
+                    Logger.error(e, "Failed to save panel {}", panel.getFile()); //$NON-NLS-1$
+                    errors.add(panel.getFile().getName() + ": " + e.getMessage()); //$NON-NLS-1$
+                }
+            }
+        }
+        boolean ok = errors.isEmpty();
+        if (!ok) {
+            MessageBoxes.errorBox(this, Translations.getString("MainFrame.SaveAll.Error.title"), //$NON-NLS-1$
+                    String.join("\n", errors)); //$NON-NLS-1$
+        }
+
+        // Save the job if it has changes or already has a file. An untitled job with
+        // changes opens the Save As dialog.
+        Job job = jobPanel.getJob();
+        if (job != null && (job.isDirty() || job.getFile() != null)) {
+            ok &= jobPanel.saveJob();
+        }
+
+        ok &= saveConfig();
+        if (ok) {
+            Logger.debug("Save all completed successfully!"); //$NON-NLS-1$
+        }
+        return ok;
+    }
+
     public boolean quit() {
         Logger.info("Shutting down..."); //$NON-NLS-1$
         try {
@@ -1281,6 +1336,18 @@ public class MainFrame extends JFrame {
         @Override
         public void actionPerformed(ActionEvent arg0) {
 			saveConfig();
+        }
+    };
+
+    private Action saveAllAction = new AbstractAction(Translations.getString("Menu.File.SaveAll")) { //$NON-NLS-1$
+        {
+            putValue(MNEMONIC_KEY, KeyEvent.VK_L);
+            putValue(SHORT_DESCRIPTION, Translations.getString("Menu.File.SaveAll.Description")); //$NON-NLS-1$
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent arg0) {
+            saveAll();
         }
     };
 
