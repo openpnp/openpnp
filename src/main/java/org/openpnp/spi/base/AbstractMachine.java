@@ -102,6 +102,13 @@ public abstract class AbstractMachine extends AbstractModelObject implements Mac
 
     @Attribute(required = false)
     protected double speed = 1.0D;
+
+    /**
+     * Hidden option (machine.xml only, no GUI): when true, a board or panel newly added to a job
+     * is placed so that its left edge touches the right edge of the right-most existing board.
+     */
+    @Attribute(required = false)
+    protected boolean placeNewBoardsRightOfExisting = true;
     
     @ElementMap(required = false)
     protected HashMap<String, Object> properties = new HashMap<>();
@@ -778,6 +785,14 @@ public abstract class AbstractMachine extends AbstractModelObject implements Mac
 
     public void setDefaultBoardLocation(Location defaultBoardLocation) {
         this.defaultBoardLocation = defaultBoardLocation;
+    }
+
+    public boolean isPlaceNewBoardsRightOfExisting() {
+        return placeNewBoardsRightOfExisting;
+    }
+
+    public void setPlaceNewBoardsRightOfExisting(boolean placeNewBoardsRightOfExisting) {
+        this.placeNewBoardsRightOfExisting = placeNewBoardsRightOfExisting;
     }
 
     @Override

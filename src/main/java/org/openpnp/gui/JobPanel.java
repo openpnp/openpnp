@@ -32,6 +32,8 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
@@ -101,6 +103,7 @@ import org.openpnp.model.Configuration;
 import org.openpnp.model.PlacementsHolderLocation;
 import org.openpnp.model.Job;
 import org.openpnp.model.Length;
+import org.openpnp.model.LengthUnit;
 import org.openpnp.model.Location;
 import org.openpnp.model.Panel;
 import org.openpnp.model.PanelLocation;
@@ -118,6 +121,7 @@ import org.openpnp.spi.Machine;
 import org.openpnp.spi.MachineListener;
 import org.openpnp.spi.MotionPlanner;
 import org.openpnp.spi.Nozzle;
+import org.openpnp.spi.base.AbstractMachine;
 import org.openpnp.util.MovableUtils;
 import org.openpnp.util.UiUtils;
 import org.pmw.tinylog.Logger;
@@ -1261,6 +1265,7 @@ public class JobPanel extends JPanel {
         boardLocation.setLocation(Configuration.get().getMachine().getDefaultBoardLocation());
         
         Configuration.get().resolveBoard(job, boardLocation);
+        placeRightOfExistingBoards(boardLocation);
         
         job.addBoardOrPanelLocation(boardLocation);
         job.getRootPanelLocation().dump(""); //$NON-NLS-1$
@@ -1270,6 +1275,83 @@ public class JobPanel extends JPanel {
         Helpers.selectObjectTableRow(jobTable, boardLocation);
     }
     
+    /**
+     * Shifts the X coordinate of a newly added board or panel so that its left edge touches the
+     * right edge of the right-most board or panel already in the job, and takes over that board's
+     * rotation. Y, Z and side are kept from the machine's default board location. If the job
+     * is still empty, the default
+     * location is left unchanged. Can be switched off with the hidden machine.xml attribute
+     * placeNewBoardsRightOfExisting="false".
+     */
+    private void placeRightOfExistingBoards(PlacementsHolderLocation<?> newLocation) {
+        Location defaultLocation = Configuration.get().getMachine().getDefaultBoardLocation();
+        newLocation.setLocation(defaultLocation);
+
+        Machine machine = Configuration.get().getMachine();
+        if (machine instanceof AbstractMachine
+                && !((AbstractMachine) machine).isPlaceNewBoardsRightOfExisting()) {
+            return;
+        }
+
+        Double maxX = null;
+        PlacementsHolderLocation<?> rightMost = null;
+        for (PlacementsHolderLocation<?> existing : job.getRootPanelLocation().getPanel().getChildren()) {
+            if (existing == newLocation) {
+                continue;
+            }
+            Rectangle2D bounds = getGlobalBoundsMm(existing);
+            if (bounds != null && (maxX == null || bounds.getMaxX() > maxX)) {
+                maxX = bounds.getMaxX();
+                rightMost = existing;
+            }
+        }
+        if (maxX == null) {
+            return;
+        }
+
+        // Take over the rotation of the right-most board, so the new board sits the same way.
+        // The bounding box of the new board is then computed with that rotation applied.
+        defaultLocation = defaultLocation.derive(null, null, null,
+                rightMost.getGlobalLocation().getRotation());
+        newLocation.setLocation(defaultLocation);
+
+        Rectangle2D newBounds = getGlobalBoundsMm(newLocation);
+        if (newBounds == null) {
+            return;
+        }
+        double shift = new Length(maxX - newBounds.getMinX(), LengthUnit.Millimeters)
+                .convertToUnits(defaultLocation.getUnits()).getValue();
+        newLocation.setLocation(defaultLocation.derive(defaultLocation.getX() + shift, null, null, null));
+    }
+
+    /**
+     * @return the axis aligned bounding box, in machine millimeters, of the outline of the given
+     * board or panel, or null if it can't be determined
+     */
+    private static Rectangle2D getGlobalBoundsMm(PlacementsHolderLocation<?> location) {
+        if (location.getPlacementsHolder() == null
+                || location.getPlacementsHolder().getDimensions() == null) {
+            return null;
+        }
+        AffineTransform tx = location.getLocalToGlobalTransform();
+        Location dims = location.getPlacementsHolder().getDimensions()
+                .convertToUnits(LengthUnit.Millimeters);
+        double w = dims.getX();
+        double h = dims.getY();
+        Rectangle2D bounds = null;
+        for (Point2D corner : new Point2D[] {new Point2D.Double(0, 0), new Point2D.Double(w, 0),
+                new Point2D.Double(0, h), new Point2D.Double(w, h)}) {
+            Point2D p = tx.transform(corner, null);
+            if (bounds == null) {
+                bounds = new Rectangle2D.Double(p.getX(), p.getY(), 0, 0);
+            }
+            else {
+                bounds.add(p);
+            }
+        }
+        return bounds;
+    }
+
     public final Action addNewPanelAction = new AbstractAction() {
         {
             putValue(NAME, Translations.getString("JobPanel.Action.Job.AddBoard.NewPanel")); //$NON-NLS-1$
@@ -1346,6 +1428,7 @@ public class JobPanel extends JPanel {
         panelLocation.setLocation(Configuration.get().getMachine().getDefaultBoardLocation());
         
         Configuration.get().resolvePanel(job, panelLocation);
+        placeRightOfExistingBoards(panelLocation);
         
         job.addBoardOrPanelLocation(panelLocation);
         job.getRootPanelLocation().dump(""); //$NON-NLS-1$
