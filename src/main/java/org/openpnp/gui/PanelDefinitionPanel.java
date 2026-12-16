@@ -41,6 +41,7 @@ import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComboBox;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -109,6 +110,8 @@ import java.awt.Frame;
 public class PanelDefinitionPanel extends JPanel implements PropertyChangeListener {
     private static final String PREF_DIVIDER_POSITION = "PanelDefinitionPanel.dividerPosition"; //$NON-NLS-1$
     private static final int PREF_DIVIDER_POSITION_DEF = -1;
+    private static final String PREF_IMPORT_FIDUCIALS_ONLY = "PanelDefinitionPanel.importFiducialsOnly"; //$NON-NLS-1$
+    private static final boolean PREF_IMPORT_FIDUCIALS_ONLY_DEF = true;
     
     private Preferences prefs = Preferences.userNodeForPackage(PanelDefinitionPanel.class);
     
@@ -710,7 +713,14 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
                         placement.dispose();
                     }
                 }
+                boolean fiducialsOnly = prefs.getBoolean(PREF_IMPORT_FIDUCIALS_ONLY, PREF_IMPORT_FIDUCIALS_ONLY_DEF);
                 for (Placement placement : importedBoard.getPlacements()) {
+                    if (fiducialsOnly) {
+                        if (!isFiducial(placement)) {
+                            continue;
+                        }
+                        placement.setType(Placement.Type.Fiducial);
+                    }
                     Placement existingPlacement = existingPlacements.get(placement.getId());
                     if (importOption == 0 && existingPlacement != null) {
                         existingPlacement.setPart(placement.getPart());
@@ -740,6 +750,20 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
         }
     }
 
+    /**
+     * A placement is considered a fiducial if the importer already marked it as one, or if its
+     * ID starts with "FID" or "REF" followed by a digit (same rule as the CSV importer), because
+     * most importers don't set the placement type.
+     */
+    private static boolean isFiducial(Placement placement) {
+        if (placement.getType() == Placement.Type.Fiducial) {
+            return true;
+        }
+        String id = placement.getId() == null ? "" : placement.getId().toUpperCase(); //$NON-NLS-1$
+        return id.length() > 3 && (id.startsWith("FID") || id.startsWith("REF")) //$NON-NLS-1$ //$NON-NLS-2$
+                && Character.isDigit(id.charAt(3));
+    }
+
     public final Action importFiducialsAction = new AbstractAction() {
         {
             putValue(SMALL_ICON, Icons.importt);
@@ -750,6 +774,17 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
         @Override
         public void actionPerformed(ActionEvent arg0) {
             JPopupMenu menu = new JPopupMenu();
+            JCheckBoxMenuItem fiducialsOnlyItem = new JCheckBoxMenuItem(
+                    Translations.getString("PanelDefinition.PanelAlignment.Import.FiducialsOnly"), //$NON-NLS-1$
+                    prefs.getBoolean(PREF_IMPORT_FIDUCIALS_ONLY, PREF_IMPORT_FIDUCIALS_ONLY_DEF));
+            fiducialsOnlyItem.setToolTipText(
+                    Translations.getString("PanelDefinition.PanelAlignment.Import.FiducialsOnly.Description")); //$NON-NLS-1$
+            // keep the menu open when toggling the option and remember the choice right away
+            fiducialsOnlyItem.putClientProperty("CheckBoxMenuItem.doNotCloseOnMouseClick", Boolean.TRUE); //$NON-NLS-1$
+            fiducialsOnlyItem.addActionListener(e -> 
+                    prefs.putBoolean(PREF_IMPORT_FIDUCIALS_ONLY, fiducialsOnlyItem.isSelected()));
+            menu.add(fiducialsOnlyItem);
+            menu.addSeparator();
             for (BoardImporter bi : boardImporters) {
                 final BoardImporter boardImporter = bi;
                 menu.add(new JMenuItem(new AbstractAction() {
