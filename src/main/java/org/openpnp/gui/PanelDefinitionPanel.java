@@ -41,6 +41,7 @@ import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComboBox;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -66,6 +67,7 @@ import org.openpnp.events.PlacementsHolderLocationSelectedEvent;
 import org.openpnp.events.PlacementSelectedEvent;
 import org.openpnp.gui.components.AutoSelectTextTable;
 import org.openpnp.gui.components.ExistingBoardOrPanelDialog;
+import org.openpnp.gui.importer.BoardImporter;
 import org.openpnp.gui.panelization.ChildFiducialSelectorDialog;
 import org.openpnp.gui.panelization.PanelArrayBuilderDialog;
 import org.openpnp.gui.support.ActionGroup;
@@ -108,6 +110,8 @@ import java.awt.Frame;
 public class PanelDefinitionPanel extends JPanel implements PropertyChangeListener {
     private static final String PREF_DIVIDER_POSITION = "PanelDefinitionPanel.dividerPosition"; //$NON-NLS-1$
     private static final int PREF_DIVIDER_POSITION_DEF = -1;
+    private static final String PREF_IMPORT_FIDUCIALS_ONLY = "PanelDefinitionPanel.importFiducialsOnly"; //$NON-NLS-1$
+    private static final boolean PREF_IMPORT_FIDUCIALS_ONLY_DEF = true;
     
     private Preferences prefs = Preferences.userNodeForPackage(PanelDefinitionPanel.class);
     
@@ -131,6 +135,9 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
     private PanelsPanel panelsPanel;
     
     private PlacementsHolderLocationViewerDialog panelViewer;
+    
+    private JButton btnImportFiducials;
+    private List<BoardImporter> boardImporters;
 
     private JSplitPane splitPane;
     private MainFrame frame;
@@ -400,6 +407,15 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
         btnRemoveFiducial.setHideActionText(true);
         toolBarFiducials.add(btnRemoveFiducial);
         
+        toolBarFiducials.addSeparator();
+        boardImporters = BoardPlacementsPanel.scanForBoardImporters();
+        btnImportFiducials = new JButton(importFiducialsAction);
+        btnImportFiducials.setHideActionText(true);
+        importFiducialsAction.setEnabled(false);
+        toolBarFiducials.add(btnImportFiducials);
+        
+        toolBarFiducials.addSeparator();
+        
         JButton btnUseChildFiducial = new JButton(useChildFiducialAction);
         btnUseChildFiducial.setHideActionText(true);
         toolBarFiducials.add(btnUseChildFiducial);
@@ -514,6 +530,7 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
         viewerAction.setEnabled(panel != null);
         addFiducialAction.setEnabled(panel != null);
         useChildFiducialAction.setEnabled(panel != null);
+        importFiducialsAction.setEnabled(panel != null);
         if (panelViewer != null) {
             panelViewer.setPlacementsHolder(panel);
         }
@@ -650,6 +667,139 @@ public class PanelDefinitionPanel extends JPanel implements PropertyChangeListen
             
             Configuration.get().getBus()
                 .post(new DefinitionStructureChangedEvent(panel, "placements", PanelDefinitionPanel.this)); //$NON-NLS-1$
+        }
+    };
+
+    /**
+     * Imports placements from a CAD file into the panel's own placements (the panel's alignment
+     * fiducials/placements), using the same importers as the Boards tab.
+     */
+    public void importPlacements(BoardImporter boardImporter) {
+        if (panel == null) {
+            return;
+        }
+        try {
+            Board importedBoard = boardImporter.getClass().getDeclaredConstructor().newInstance()
+                    .importBoard((Frame) getTopLevelAncestor());
+            if (importedBoard == null) {
+                return;
+            }
+            try {
+                IdentifiableList<Placement> existingPlacements = panel.getPlacements();
+                int importOption = 1;
+                if (!existingPlacements.isEmpty()) {
+                    //Option 0: Merge imported placements with existing placements
+                    //Option 1: Import after deleting all existing (non-pseudo) placements
+                    //Option 2: Cancel the import
+                    Object[] options = {
+                            Translations.getString("BoardsPanel.BoardPlacements.Importer.OptionsBox.Merge"), //$NON-NLS-1$
+                            Translations.getString("BoardsPanel.BoardPlacements.Importer.OptionsBox.Replace"), //$NON-NLS-1$
+                            Translations.getString("General.Cancel")}; //$NON-NLS-1$
+                    importOption = JOptionPane.showOptionDialog(getTopLevelAncestor(),
+                            Translations.getString("BoardsPanel.BoardPlacements.Importer.OptionsBox.Question"), //$NON-NLS-1$
+                            Translations.getString("PanelDefinition.PanelAlignment.Importer.OptionsBox.Title"), //$NON-NLS-1$
+                            JOptionPane.YES_NO_CANCEL_OPTION,
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            options,
+                            options[2]);
+                    if (importOption == 2 || importOption == JOptionPane.CLOSED_OPTION) {
+                        return;
+                    }
+                }
+                if (importOption == 1) {
+                    for (Placement placement : new ArrayList<>(panel.getPlacements())) {
+                        panel.removePlacement(placement);
+                        placement.dispose();
+                    }
+                }
+                boolean fiducialsOnly = prefs.getBoolean(PREF_IMPORT_FIDUCIALS_ONLY, PREF_IMPORT_FIDUCIALS_ONLY_DEF);
+                for (Placement placement : importedBoard.getPlacements()) {
+                    if (fiducialsOnly) {
+                        if (!isFiducial(placement)) {
+                            continue;
+                        }
+                        placement.setType(Placement.Type.Fiducial);
+                    }
+                    Placement existingPlacement = existingPlacements.get(placement.getId());
+                    if (importOption == 0 && existingPlacement != null) {
+                        existingPlacement.setPart(placement.getPart());
+                        existingPlacement.setSide(placement.getSide());
+                        existingPlacement.setLocation(placement.getLocation());
+                        existingPlacement.setComments(placement.getComments());
+                    }
+                    else {
+                        Placement newPlacement = new Placement(placement);
+                        newPlacement.setDefinition(newPlacement);
+                        panel.addPlacement(newPlacement);
+                    }
+                }
+            }
+            finally {
+                importedBoard.dispose();
+            }
+            
+            fiducialTableModel.fireTableDataChanged();
+            
+            Configuration.get().getBus()
+                .post(new DefinitionStructureChangedEvent(panel, "placements", PanelDefinitionPanel.this)); //$NON-NLS-1$
+        }
+        catch (Exception e) {
+            MessageBoxes.errorBox(getTopLevelAncestor(), 
+                    Translations.getString("BoardsPanel.BoardPlacements.Importer.Fail"), e); //$NON-NLS-1$
+        }
+    }
+
+    /**
+     * A placement is considered a fiducial if the importer already marked it as one, or if its
+     * ID starts with "FID" or "REF" followed by a digit (same rule as the CSV importer), because
+     * most importers don't set the placement type.
+     */
+    private static boolean isFiducial(Placement placement) {
+        if (placement.getType() == Placement.Type.Fiducial) {
+            return true;
+        }
+        String id = placement.getId() == null ? "" : placement.getId().toUpperCase(); //$NON-NLS-1$
+        return id.length() > 3 && (id.startsWith("FID") || id.startsWith("REF")) //$NON-NLS-1$ //$NON-NLS-2$
+                && Character.isDigit(id.charAt(3));
+    }
+
+    public final Action importFiducialsAction = new AbstractAction() {
+        {
+            putValue(SMALL_ICON, Icons.importt);
+            putValue(NAME, Translations.getString("PanelDefinition.PanelAlignment.Import")); //$NON-NLS-1$
+            putValue(SHORT_DESCRIPTION, Translations.getString("PanelDefinition.PanelAlignment.Import.Description")); //$NON-NLS-1$
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent arg0) {
+            JPopupMenu menu = new JPopupMenu();
+            JCheckBoxMenuItem fiducialsOnlyItem = new JCheckBoxMenuItem(
+                    Translations.getString("PanelDefinition.PanelAlignment.Import.FiducialsOnly"), //$NON-NLS-1$
+                    prefs.getBoolean(PREF_IMPORT_FIDUCIALS_ONLY, PREF_IMPORT_FIDUCIALS_ONLY_DEF));
+            fiducialsOnlyItem.setToolTipText(
+                    Translations.getString("PanelDefinition.PanelAlignment.Import.FiducialsOnly.Description")); //$NON-NLS-1$
+            // keep the menu open when toggling the option and remember the choice right away
+            fiducialsOnlyItem.putClientProperty("CheckBoxMenuItem.doNotCloseOnMouseClick", Boolean.TRUE); //$NON-NLS-1$
+            fiducialsOnlyItem.addActionListener(e -> 
+                    prefs.putBoolean(PREF_IMPORT_FIDUCIALS_ONLY, fiducialsOnlyItem.isSelected()));
+            menu.add(fiducialsOnlyItem);
+            menu.addSeparator();
+            for (BoardImporter bi : boardImporters) {
+                final BoardImporter boardImporter = bi;
+                menu.add(new JMenuItem(new AbstractAction() {
+                    {
+                        putValue(NAME, boardImporter.getImporterName());
+                        putValue(SHORT_DESCRIPTION, boardImporter.getImporterDescription());
+                    }
+
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        importPlacements(boardImporter);
+                    }
+                }));
+            }
+            menu.show(btnImportFiducials, btnImportFiducials.getWidth(), btnImportFiducials.getHeight());
         }
     };
 
