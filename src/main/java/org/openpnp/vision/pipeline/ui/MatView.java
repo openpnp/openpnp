@@ -12,12 +12,14 @@ import java.awt.image.BufferedImage;
 import javax.swing.JComponent;
 
 import org.opencv.core.Mat;
+import org.openpnp.gui.components.CameraView.RenderingQuality;
 import org.openpnp.util.OpenCvUtils;
 
 public class MatView extends JComponent {
     static final boolean HIGH_QUALITY_RENDERING = true;
 
     private BufferedImage image;
+    private double zoom = 1d;
 
     public MatView() {
         setBackground(Color.black);
@@ -64,6 +66,9 @@ public class MatView extends JComponent {
             scaledHeight = (scaledWidth * aspectRatio);
         }
 
+        scaledWidth *= zoom;
+        scaledHeight *= zoom;
+        
         int imageX = (int) (ins.left + (destWidth / 2) - (scaledWidth / 2));
         int imageY = (int) (ins.top + (destHeight / 2) - (scaledHeight / 2));
         
@@ -78,6 +83,14 @@ public class MatView extends JComponent {
         return new Point(x, y);
     }
 
+    public void setZoom(double zoom) {
+        this.zoom = zoom;
+    }
+
+    public double getZoom() {
+        return this.zoom;
+    }
+    
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -116,6 +129,9 @@ public class MatView extends JComponent {
             scaledWidth = destWidth;
             scaledHeight = (scaledWidth * aspectRatio);
         }
+
+        scaledWidth *= zoom;
+        scaledHeight *= zoom;
 
         int imageX = (int) (ins.left + (destWidth / 2) - (scaledWidth / 2));
         int imageY = (int) (ins.top + (destHeight / 2) - (scaledHeight / 2));

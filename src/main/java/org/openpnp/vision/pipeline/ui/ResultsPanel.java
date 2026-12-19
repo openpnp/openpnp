@@ -7,10 +7,14 @@ import java.awt.Robot;
 import java.awt.event.ActionEvent;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.HierarchyListener;
+import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.prefs.Preferences;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
@@ -28,6 +32,9 @@ import org.opencv.core.KeyPoint;
 import org.opencv.core.Mat;
 import org.opencv.core.RotatedRect;
 import org.openpnp.Translations;
+import org.openpnp.gui.components.CameraView;
+import org.openpnp.gui.components.CameraView.RenderingQuality;
+import org.openpnp.gui.components.CameraView.ZoomSensitivity;
 import org.openpnp.gui.support.Icons;
 import org.openpnp.model.LengthUnit;
 import org.openpnp.model.Location;
@@ -39,6 +46,14 @@ import org.openpnp.vision.pipeline.CvStage.Result.Circle;
 import org.pmw.tinylog.Logger;
 
 public class ResultsPanel extends JPanel {
+    private static final String PREF_ZOOM_INCREMENT = "CamerView.zoomIncrement";
+    private static final String PREF_RENDERING_QUALITY = "CamerView.renderingQuality";
+    private static final double DEFAULT_ZOOM_INCREMENT = CameraView.zoomIncrements.get(ZoomSensitivity.Medium);
+    private Preferences cameraViewPrefs = Preferences.userNodeForPackage(CameraView.class);
+    private static final double MIN_ZOOM = 1.0d;
+    private static final double MAX_ZOOM = 64d;
+    private static final double ZOOM_EPSILON = 0.00001d;
+
     private final CvPipelineEditor editor;
 
     private CvStage selectedStage;
@@ -47,7 +62,6 @@ public class ResultsPanel extends JPanel {
     private Robot robot;
     
     private boolean displayTrueColors = true;
-    
     
     public ResultsPanel(CvPipelineEditor editor) {
         this.editor = editor;
@@ -108,6 +122,15 @@ public class ResultsPanel extends JPanel {
         colorResultButton.setHideActionText(true);
         toolBar.add(colorResultButton);
         
+        toolBar.addSeparator();
+        
+        JButton zoomOutButton = new JButton(zoomOutAction);
+        zoomOutButton.setHideActionText(true);
+        toolBar.add(zoomOutButton);
+
+        JButton zoomInButton = new JButton(zoomInAction);
+        zoomInButton.setHideActionText(true);
+        toolBar.add(zoomInButton);
 
         JPanel modelPanel = new JPanel();
         modelPanel.setLayout(new BorderLayout(0, 0));
@@ -172,14 +195,75 @@ public class ResultsPanel extends JPanel {
             }
         });
 
+        matView.addMouseWheelListener(new MouseWheelListener() {
+            @Override
+            public void mouseWheelMoved(MouseWheelEvent e) {
+                int modifiers = e.getModifiersEx();
+                boolean ctrlDown = (modifiers & InputEvent.CTRL_DOWN_MASK) != 0;
+                if (!ctrlDown) { // Scroll wheel without Ctrl changes the zoom factor
+                    zoomPreviewImage(-1.0 * e.getPreciseWheelRotation());
+                }
+            }
+        });
+        
         addHierarchyListener(new HierarchyListener() {
             @Override
             public void hierarchyChanged(HierarchyEvent e) {
                 splitPane.setDividerLocation(0.8);
             }
         });
+        
+        updateZoomActions();
     }
 
+    private void zoomPreviewImage(double zoomClicks) {
+        BufferedImage image = matView.getImage();
+        if (image != null) {
+            Camera camera = (Camera) editor.getPipeline().getProperty("camera");
+            if (camera != null) {
+                // Get the zoom increment and rendering quality settings for the source camera
+                String zoomIncrementPrefKey = PREF_ZOOM_INCREMENT + "." + camera.getId();
+                String qualityRenderingPrefKey = PREF_RENDERING_QUALITY + "." + camera.getId();
+                RenderingQuality renderingQuality = RenderingQuality.Low;
+                try {
+                    renderingQuality = RenderingQuality.valueOf(cameraViewPrefs.get(qualityRenderingPrefKey, RenderingQuality.Low.toString()));
+                }
+                catch (Exception ex) {
+                    // ignore errors
+                }
+                
+                double zoomIncPerMouseWheelTick = cameraViewPrefs.getDouble(zoomIncrementPrefKey, DEFAULT_ZOOM_INCREMENT);
+                double zoomInc = Math.max(zoomIncPerMouseWheelTick,
+                        // When best-scale is selected, we can only zoom by integers
+                        renderingQuality == RenderingQuality.BestScale ? 2.0 : 0);
+
+                double zoom = matView.getZoom();
+                
+                // When best-scale is selected, make sure we start from an integer
+                if (renderingQuality == RenderingQuality.BestScale) {
+                    zoom = Math.round(zoom);
+                }
+                
+                zoom = zoom * Math.pow(zoomInc, zoomClicks);
+                if (zoom <= MIN_ZOOM + ZOOM_EPSILON) {
+                    zoom = MIN_ZOOM;
+                }
+                else if (zoom >= MAX_ZOOM - ZOOM_EPSILON) {
+                    zoom = MAX_ZOOM;
+                }
+                matView.setZoom(zoom);
+                matView.repaint();
+                updateZoomActions();
+            }
+        }
+    }
+    
+    private void updateZoomActions() {
+        double zoom = matView.getZoom();
+        zoomOutAction.setEnabled(Math.abs(zoom - MIN_ZOOM) > ZOOM_EPSILON);
+        zoomInAction.setEnabled(Math.abs(zoom - MAX_ZOOM) > ZOOM_EPSILON);
+    }
+    
     public void refresh() {
         List<CvStage> stages = editor.getPipeline().getStages();
         // If there are no stages we can't have anything selected, so clear it.
@@ -465,6 +549,30 @@ public class ResultsPanel extends JPanel {
             }
             updateAllEverything();
         }
+    };
+
+    public final Action zoomOutAction = new AbstractAction() {
+        {
+            putValue(SMALL_ICON, Icons.magnifyMinus);
+            putValue(NAME, "");
+            putValue(SHORT_DESCRIPTION, Translations.getString("CvPipelineEditor.Action.ZoomOut.Description")); //$NON-NLS-1$
+        }
+
+        public void actionPerformed(ActionEvent arg0) {
+            zoomPreviewImage(-1.0);
+        };
+    };
+
+    public final Action zoomInAction = new AbstractAction() {
+        {
+            putValue(SMALL_ICON, Icons.magnifyPlus);
+            putValue(NAME, "");
+            putValue(SHORT_DESCRIPTION, Translations.getString("CvPipelineEditor.Action.ZoomIn.Description")); //$NON-NLS-1$
+        }
+
+        public void actionPerformed(ActionEvent arg0) {
+            zoomPreviewImage(1.0);
+        };
     };
 
     private JTextPane modelTextPane;
