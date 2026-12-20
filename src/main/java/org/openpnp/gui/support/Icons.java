@@ -82,6 +82,9 @@ public class Icons {
     public static Icon navigatePrevious = getIcon("/icons/nav-previous.svg");
     public static Icon navigateNext = getIcon("/icons/nav-next.svg");
 
+    public static Icon magnifyPlus = getIcon("/icons/magnify-plus.svg");
+    public static Icon magnifyMinus = getIcon("/icons/magnify-minus.svg");
+    
     public static Icon pinDisabled = getIcon("/icons/pin_disabled.svg");
     public static Icon pinEnabled = getIcon("/icons/pin_enabled.svg");
 
