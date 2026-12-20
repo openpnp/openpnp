@@ -137,7 +137,7 @@ public class BoardPlacementsPanel extends JPanel {
      * @return the list of BoardImporters that were found
      */
     @SuppressWarnings("unchecked")
-    private List<BoardImporter> scanForBoardImporters() {
+    public static List<BoardImporter> scanForBoardImporters() {
         List<BoardImporter> boardImporters = new ArrayList<>();
         try (ScanResult scanResult = new ClassGraph().enableClassInfo()
                 .acceptPackages(BoardImporter.class.getPackage().getName()).scan()) {
