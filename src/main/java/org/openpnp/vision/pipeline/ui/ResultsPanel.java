@@ -20,9 +20,11 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.JSplitPane;
+import javax.swing.JTextField;
 import javax.swing.JTextPane;
 import javax.swing.JToolBar;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 import org.opencv.core.KeyPoint;
 import org.opencv.core.Mat;
@@ -126,48 +128,46 @@ public class ResultsPanel extends JPanel {
         panel_1.add(matView, BorderLayout.CENTER);
         splitPane.setLeftComponent(panel_1);
 
+        JPanel statusPanel = new JPanel();
+        statusPanel.setLayout(new BorderLayout(0, 0));
+        panel_1.add(statusPanel, BorderLayout.SOUTH);
+
         JLabel matStatusLabel = new JLabel(" ");
-        panel_1.add(matStatusLabel, BorderLayout.SOUTH);
-        
+        statusPanel.add(matStatusLabel, BorderLayout.NORTH);
+
+        JPanel clickedPixelPanel = new JPanel();
+        clickedPixelPanel.setLayout(new BorderLayout(4, 0));
+        statusPanel.add(clickedPixelPanel, BorderLayout.SOUTH);
+
+        clickedPixelPanel.add(new JLabel(Translations.getString("CvPipelineEditor.Status.ClickedPixel")), //$NON-NLS-1$
+                BorderLayout.WEST);
+
+        JTextField clickedPixelTextField = new JTextField();
+        clickedPixelTextField.setEditable(false);
+        clickedPixelTextField.setToolTipText(
+                Translations.getString("CvPipelineEditor.Status.ClickedPixel.ToolTip")); //$NON-NLS-1$
+        clickedPixelPanel.add(clickedPixelTextField, BorderLayout.CENTER);
+
         matView.addMouseMotionListener(new MouseAdapter() {
             @Override
             public void mouseMoved(MouseEvent e) {
-                Color color = robot.getPixelColor(e.getXOnScreen(), e.getYOnScreen());
-                float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
                 Point p = matView.scalePoint(e.getPoint());
                 Object model = getModelAtPoint(p);
                 if (model != null) {
                     matStatusLabel.setText(model.toString());
                 }
                 else {
-                    LengthUnit lengthUnit = selectedStage != null ? selectedStage.getLengthUnit() : null;
-                    String auxCoords = "";
-                    if (lengthUnit != null) {
-                        // the stage defines its proper LengthUnit 
-                        BufferedImage image = matView.getImage();
-                        if (image != null) {
-                            Camera camera = (Camera) editor.getPipeline().getProperty("camera");
-                            if (camera != null) {
-                                // convert camera (pixels) to stage units 
-                                Location unitsPerPixel = camera.getUnitsPerPixelAtZ()
-                                        .convertToUnits(lengthUnit);
-                                Location mouseLocation = unitsPerPixel.multiply(p.x-image.getWidth()/2, -p.y+image.getHeight()/2, 0, 0);
-                                auxCoords = String.format(" (%f, %f %s)", mouseLocation.getX(), mouseLocation.getY(), lengthUnit.getShortName()); 
-                            }
-                        }
-                    }
-                    
-                    matStatusLabel.setText(String.format(
-                            Translations.getString("CvPipelineEditor.Status.PixelInfo"), //$NON-NLS-1$
-                            color.getRed(),
-                            color.getGreen(),
-                            color.getBlue(),
-                            (int) (255.999 * hsb[0]),
-                            (int) (255.999 * hsb[1]),
-                            (int) (255.999 * hsb[2]),
-                            p.x, 
-                            p.y,
-                            auxCoords));
+                    matStatusLabel.setText(describePixel(e));
+                }
+            }
+        });
+
+        matView.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    clickedPixelTextField.setText(describePixel(e));
+                    clickedPixelTextField.setCaretPosition(0);
                 }
             }
         });
@@ -178,6 +178,43 @@ public class ResultsPanel extends JPanel {
                 splitPane.setDividerLocation(0.8);
             }
         });
+    }
+
+    /**
+     * Describe the color and position of the pixel under the mouse, as shown in the status line.
+     */
+    private String describePixel(MouseEvent e) {
+        Color color = robot.getPixelColor(e.getXOnScreen(), e.getYOnScreen());
+        float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
+        Point p = matView.scalePoint(e.getPoint());
+        LengthUnit lengthUnit = selectedStage != null ? selectedStage.getLengthUnit() : null;
+        String auxCoords = "";
+        if (lengthUnit != null) {
+            // the stage defines its proper LengthUnit 
+            BufferedImage image = matView.getImage();
+            if (image != null) {
+                Camera camera = (Camera) editor.getPipeline().getProperty("camera");
+                if (camera != null) {
+                    // convert camera (pixels) to stage units 
+                    Location unitsPerPixel = camera.getUnitsPerPixelAtZ()
+                            .convertToUnits(lengthUnit);
+                    Location mouseLocation = unitsPerPixel.multiply(p.x-image.getWidth()/2, -p.y+image.getHeight()/2, 0, 0);
+                    auxCoords = String.format(" (%f, %f %s)", mouseLocation.getX(), mouseLocation.getY(), lengthUnit.getShortName()); 
+                }
+            }
+        }
+
+        return String.format(
+                Translations.getString("CvPipelineEditor.Status.PixelInfo"), //$NON-NLS-1$
+                color.getRed(),
+                color.getGreen(),
+                color.getBlue(),
+                (int) (255.999 * hsb[0]),
+                (int) (255.999 * hsb[1]),
+                (int) (255.999 * hsb[2]),
+                p.x, 
+                p.y,
+                auxCoords);
     }
 
     public void refresh() {
