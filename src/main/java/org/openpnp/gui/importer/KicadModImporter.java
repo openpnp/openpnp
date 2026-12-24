@@ -49,41 +49,44 @@ import org.openpnp.model.Footprint.Pad;
  
 public class KicadModImporter {
 
+    private static final Pattern PAD_HEADER = Pattern.compile(
+            "^\\(pad\\s+(?:\"([^\"]*)\"|([^\"\\s()]+))\\s+(\\w+)\\s+(\\w+)");
+
     Footprint footprint = new Footprint();
 
     public class KicadPad {
-    
+
         String padDefinition;
+        private final String name;
+        private final String type;
+        private final String shape;
 
         public KicadPad(String definition) {
             padDefinition = definition;
+            Matcher header = PAD_HEADER.matcher(definition);
+            if (header.find()) {
+                // KiCad quotes pad names, but older footprints can use bare names.
+                name = header.group(1) != null ? header.group(1) : header.group(2);
+                type = header.group(3);
+                shape = header.group(4);
+            }
+            else {
+                name = "";
+                type = "";
+                shape = "";
+            }
         }
 
         String getName() {
-            Pattern p = Pattern.compile("^\\(pad\\s\"?(\\w*)\"?\\s(\\w*)\\s(\\w*)");
-            Matcher m = p.matcher(padDefinition);
-            if(m.find()) {
-                return m.group(1);
-            }
-            return "";
+            return name;
         }
 
         String getType() {
-            Pattern p = Pattern.compile("^\\(pad\\s\"?(\\w*)\"?\\s(\\w*)\\s(\\w*)");
-            Matcher m = p.matcher(padDefinition);
-            if(m.find()) {
-                return m.group(2);
-            }
-            return "";
+            return type;
         }
 
         String getShape() {
-            Pattern p = Pattern.compile("^\\(pad\\s\"?(\\w*)\"?\\s(\\w*)\\s(\\w*)");
-            Matcher m = p.matcher(padDefinition);
-            if(m.find()) {
-                return m.group(3);
-            }
-            return "";
+            return shape;
         }
 
         double getWidth() {

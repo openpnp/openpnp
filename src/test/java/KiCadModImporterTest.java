@@ -1,6 +1,8 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,24 @@ import org.openpnp.model.Footprint.Pad;
 public class KiCadModImporterTest {
     private static final double delta = 0.0001;
     
+    @Test
+    public void testImportSymbolicPadNames() throws Exception {
+        String footprint = "(footprint \"Battery\"\n"
+                + "  (pad \"+\" smd rect (at -1 0) (size 1 2) (layers \"F.Cu\"))\n"
+                + "  (pad \"-\" smd rect (at 1 0) (size 1 2) (layers \"F.Cu\"))\n"
+                + "  (pad A-1 smd circle (at 0 2) (size 1 1) (layers F.Cu))\n"
+                + "  (pad \"B-2\" smd rect (at 0 3) (size 1 1) (layers \"B.Cu\"))\n"
+                + ")";
+        InputStream stream = new ByteArrayInputStream(footprint.getBytes(StandardCharsets.UTF_8));
+        List<Pad> pads = new KicadModImporter(stream).getPads();
+
+        assertEquals(3, pads.size());
+        assertEquals("+", pads.get(0).getName());
+        assertEquals("-", pads.get(1).getName());
+        assertEquals("A-1", pads.get(2).getName());
+        assertEquals(100, pads.get(2).getRoundness(), delta);
+    }
+
     @Test
     public void testImportCapacitorV7() throws Exception {
         InputStream stream = ClassLoader.getSystemResourceAsStream("samples/kicad/C_0603_1608Metric_v7.kicad_mod");
