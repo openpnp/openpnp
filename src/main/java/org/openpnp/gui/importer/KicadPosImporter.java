@@ -20,10 +20,11 @@
 package org.openpnp.gui.importer;
 
 import java.awt.Frame;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.LineNumberReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,8 +73,15 @@ public class KicadPosImporter implements BoardImporter {
     static List<Placement> parseFile(File file, Side side, boolean assignParts,  boolean createMissingParts, 
     		boolean useOnlyValueAsPartId)
             throws Exception {
-        BufferedReader reader =
-                new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
+        try (LineNumberReader reader = new LineNumberReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            return readPlacements(reader, file.getName(), side, assignParts, createMissingParts,
+                    useOnlyValueAsPartId);
+        }
+    }
+
+    private static List<Placement> readPlacements(LineNumberReader reader, String filename, Side side,
+            boolean assignParts, boolean createMissingParts, boolean useOnlyValueAsPartId) throws Exception {
         ArrayList<Placement> placements = new ArrayList<>();
         String line;
 
@@ -92,15 +100,20 @@ public class KicadPosImporter implements BoardImporter {
                 "(\\S+)\\s+(.*?)\\s+(.*?)\\s+(-?\\d+\\.\\d+)\\s+(-?\\d+\\.\\d+)\\s+(-?\\d+\\.\\d+)\\s(.*?)"); //$NON-NLS-1$
 
         while ((line = reader.readLine()) != null) {
+            // An optional UTF-8 BOM can precede the header or the first reference.
+            if (reader.getLineNumber() == 1 && line.startsWith("\uFEFF")) {
+                line = line.substring(1);
+            }
             line = line.trim();
             if (line.length() == 0 || line.charAt(0) == '#') {
                 continue;
             }
 
-
-
             Matcher matcher = pattern.matcher(line);
-            matcher.matches();
+            if (!matcher.matches()) {
+                throw new IOException(String.format("Invalid KiCad placement in %s at line %d", //$NON-NLS-1$
+                        filename, reader.getLineNumber()));
+            }
 
             String placementId = matcher.group(1);
             String partValue = matcher.group(2);
@@ -157,7 +170,6 @@ public class KicadPosImporter implements BoardImporter {
             placement.setSide(side);
             placements.add(placement);
         }
-        reader.close();
         return placements;
     }
 }
