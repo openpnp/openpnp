@@ -52,6 +52,7 @@ import org.openpnp.model.Board;
 import org.openpnp.model.Abstract2DLocatable.Side;
 import org.openpnp.model.BoardPad;
 import org.openpnp.model.Configuration;
+import org.openpnp.model.Length;
 import org.openpnp.model.LengthUnit;
 import org.openpnp.model.Location;
 import org.openpnp.model.Package;
@@ -81,7 +82,6 @@ public class EagleBoardImporter implements BoardImporter {
 
     private static Board board;
     private File boardFile;
-    static private Double mil_to_mm = 0.0254;
 
     @Override
     public String getImporterName() {
@@ -100,6 +100,16 @@ public class EagleBoardImporter implements BoardImporter {
         return board;
     }
 
+    /** EAGLE specifies both solder paste frame limits in either mils or millimeters. */
+    static double parseCreamFrame(String value) {
+        Length length = Length.parse(value, true);
+        if (length == null || (length.getUnits() != LengthUnit.Millimeters
+                && length.getUnits() != LengthUnit.Mils)) {
+            throw new IllegalArgumentException("Expected a cream frame in mil or mm: " + value); //$NON-NLS-1$
+        }
+        return length.convertToUnits(LengthUnit.Millimeters).getValue();
+    }
+
     private static List<Placement> parseFile(File file, Side side, boolean createMissingParts,
             boolean updateExistingParts, boolean addLibraryPrefix) throws Exception {
 
@@ -109,9 +119,7 @@ public class EagleBoardImporter implements BoardImporter {
         String tCreamLayer = ""; //$NON-NLS-1$
         String bCreamLayer = ""; //$NON-NLS-1$
 
-        String mmMinCreamFrame_string;
         double mmMinCreamFrame_number = 0;
-        String mmMaxCreamFrame_string;
         double mmMaxCreamFrame_number = 0;
         String libraryId = ""; //$NON-NLS-1$
         String packageId = ""; //$NON-NLS-1$
@@ -175,65 +183,13 @@ public class EagleBoardImporter implements BoardImporter {
             for (Param params : boardToProcess.board.getDesignrules()
                                                     .getParam()) {
 
-                if (params.getName()
-                          .compareToIgnoreCase("mlMinCreamFrame") == 0) { // found exact match when //$NON-NLS-1$
-                                                                          // 0 returned
-                    mmMinCreamFrame_string = params.getValue()
-                                                   .replaceAll("[A-Za-z ]", ""); // remove all //$NON-NLS-1$ //$NON-NLS-2$
-                                                                                 // letters, i.e.
-                                                                                 // 0mil becomes 0
-                    if (params.getValue()
-                              .toUpperCase()
-                              .endsWith("MIL")) { //$NON-NLS-1$
-                        mmMinCreamFrame_number =
-                                Double.parseDouble(mmMinCreamFrame_string) * mil_to_mm;
-                    }
-                    else if (params.getValue()
-                                   .toUpperCase()
-                                   .endsWith("MM")) { //$NON-NLS-1$
-                        mmMinCreamFrame_number =
-                                Double.parseDouble(mmMinCreamFrame_string) * mil_to_mm;
-                    }
-                    else {
-                        throw new Exception("mlMinCream must either be in mil or mm"); // Force the //$NON-NLS-1$
-                                                                                       // importer
-                                                                                       // to abort,
-                                                                                       // something
-                                                                                       // is very
-                                                                                       // wrong
-                    }
+                if ("mlMinCreamFrame".equalsIgnoreCase(params.getName())) { //$NON-NLS-1$
+                    mmMinCreamFrame_number = parseCreamFrame(params.getValue());
                 }
-                if (params.getName()
-                          .compareToIgnoreCase("mlMaxCreamFrame") == 0) { // found exact match when //$NON-NLS-1$
-                                                                          // 0 returned
-                    mmMaxCreamFrame_string = params.getValue()
-                                                   .replaceAll("[A-Za-z ]", ""); // remove all //$NON-NLS-1$ //$NON-NLS-2$
-                                                                                 // letters, i.e.
-                                                                                 // "0mil" becomes 0
-                    if (params.getValue()
-                              .toUpperCase()
-                              .endsWith("MIL")) { //$NON-NLS-1$
-                        mmMaxCreamFrame_number =
-                                Double.parseDouble(mmMaxCreamFrame_string) * mil_to_mm;
-                    }
-                    else if (params.getValue()
-                                   .toUpperCase()
-                                   .endsWith("MM")) { //$NON-NLS-1$
-                        mmMaxCreamFrame_number = Double.parseDouble(mmMaxCreamFrame_string);
-                    }
-                    else {
-                        throw new Exception("mlMaxCream must either be in mil or mm"); // Force the //$NON-NLS-1$
-                                                                                       // importer
-                                                                                       // to abort,
-                                                                                       // something
-                                                                                       // is very
-                                                                                       // wrong
-                    }
+                else if ("mlMaxCreamFrame".equalsIgnoreCase(params.getName())) { //$NON-NLS-1$
+                    mmMaxCreamFrame_number = parseCreamFrame(params.getValue());
                 }
             }
-            // Now we know the min and max tolerance for the cream (aka solder paste) which are
-            // mmMinCreamFrame_number and mmMaxCreamFrame_number and are in mm (converted from mil
-            // as required)
 
             // Now we got through each of the parts
             if (!boardToProcess.board.getElements()
